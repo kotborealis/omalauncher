@@ -83,6 +83,7 @@ enum class Stage(
     Configure(R.string.linux_stage_configure),
     Packages(R.string.linux_stage_packages),
     Agents(R.string.linux_stage_agents),
+    Restore(R.string.linux_stage_restore),
 }
 
 sealed interface LinuxState {
@@ -139,6 +140,7 @@ class Bootstrap(
     private val journal = StepJournal(File(proot.filesDir, "rootfs-steps.json"))
 
     private val choiceFile get() = File(proot.filesDir, "setup-agents")
+    private val backupFile get() = File(proot.filesDir, "setup-backup.tar.gz")
 
     val chosenAgents: List<Agent>
         get() = runCatching { choiceFile.readLines() }.getOrDefault(emptyList()).mapNotNull { bin -> AGENTS.find { it.bin == bin } }
@@ -200,7 +202,16 @@ class Bootstrap(
         withContext(Dispatchers.IO) {
             try {
                 when {
-                    journal.setupComplete -> update()
+                    journal.setupComplete -> {
+                        if (backupFile.isFile) {
+                            stage = Stage.Restore
+                            report(Stage.Restore, text(R.string.linux_step_restore))
+                            BackupRestore.restore(backupFile, proot)
+                            backupFile.delete()
+                            context.filesDir.listFiles { file -> file.name.startsWith("backup-pending-") }?.forEach { it.delete() }
+                            update()
+                        } else update()
+                    }
                     !choiceFile.exists() -> {
                         _state.value = LinuxState.NotInstalled
                         if (proot.rootfs.exists()) runCatching { LauncherData.deleteTree(proot.rootfs) }.onFailure { Log.e(TAG, "leftover rootfs", it) }
@@ -221,6 +232,7 @@ class Bootstrap(
 
     fun installedWhileStopped(): Boolean {
         if (!journal.setupComplete) return false
+        if (backupFile.isFile) return false
         _state.value = LinuxState.Installed
         return true
     }
@@ -246,8 +258,23 @@ class Bootstrap(
         if (cancelled) throw CancellationException("cancelled")
     }
 
-    suspend fun install(picked: List<Agent>) {
+    suspend fun install(picked: List<Agent>, backup: File? = null) {
         choose(picked)
+        if (backup != null) {
+            val incoming = File(proot.filesDir, "setup-backup-incoming.tar.gz")
+            BackupRestore.copyCapped(backup.inputStream(), incoming)
+            try {
+                BackupRestore.read(incoming)
+            } catch (e: Exception) {
+                incoming.delete()
+                throw e
+            }
+            if (!incoming.renameTo(backupFile)) {
+                incoming.delete()
+                throw IOException("Cannot stage backup archive")
+            }
+            backup.delete()
+        }
         run()
     }
 
@@ -268,6 +295,10 @@ class Bootstrap(
                 journal.reset()
                 provisioner.forgetAll()
                 choiceFile.delete()
+                backupFile.delete()
+                File(proot.filesDir, "setup-backup-incoming.tar.gz").delete()
+                proot.filesDir.listFiles { file -> file.name.startsWith("backup-pending-") }?.forEach { it.delete() }
+                proot.filesDir.listFiles { file -> file.name.startsWith("backup-validate-") || file.name.startsWith("backup-restore-") }?.forEach { it.deleteRecursively() }
                 proot.keymap.delete()
                 context.cacheDir.listFiles { f -> f.name.startsWith(TARBALL) }?.forEach { it.delete() }
                 log.clear()
@@ -291,6 +322,11 @@ class Bootstrap(
         }
         installAgents()
         checkCancelled()
+        if (backupFile.isFile) {
+            report(Stage.Restore, text(R.string.linux_step_restore))
+            BackupRestore.restore(backupFile, proot)
+            backupFile.delete()
+        }
         journal.completeSetup()
     }
 

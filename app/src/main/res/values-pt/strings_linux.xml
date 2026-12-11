@@ -239,4 +239,15 @@
     <string name="link_paused">em pausa. nenhum dispositivo alcança este e este não segue nenhum até você retomar.</string>
     <string name="link_activity">atividade</string>
     <string name="link_activity_none">nada ainda</string>
+    <string name="linux_backup_pick">escolher backup</string>
+    <string name="linux_backup_change">alterar backup</string>
+    <string name="linux_backup_remove">remover backup</string>
+    <string name="linux_backup_copying">copiando backup…</string>
+    <string name="linux_backup_copy_failed">não foi possível copiar; escolha novamente</string>
+    <string name="linux_backup_warning">Arquivos correspondentes podem ser substituídos.</string>
+    <string name="linux_stage_restore">restaurar backup</string>
+    <string name="linux_step_restore">Restaurando backup</string>
+    <string name="linux_backup_create">criar backup</string>
+    <string name="linux_backup_exporting">criando backup…</string>
+    <string name="linux_backup_export_failed">não foi possível criar ou salvar o backup</string>
 </resources>

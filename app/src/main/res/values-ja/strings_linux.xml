@@ -228,4 +228,15 @@
     <string name="link_paused">一時停止中。再開するまで、どのデバイスもこのデバイスに接続できず、このデバイスも他のデバイスに従いません。</string>
     <string name="link_activity">アクティビティ</string>
     <string name="link_activity_none">まだありません</string>
+    <string name="linux_backup_pick">バックアップを選択</string>
+    <string name="linux_backup_change">バックアップを変更</string>
+    <string name="linux_backup_remove">バックアップを削除</string>
+    <string name="linux_backup_copying">バックアップをコピー中…</string>
+    <string name="linux_backup_copy_failed">コピーできませんでした。もう一度選択してください</string>
+    <string name="linux_backup_warning">復元先の同名ファイルは置き換えられる場合があります。</string>
+    <string name="linux_stage_restore">バックアップを復元</string>
+    <string name="linux_step_restore">バックアップを復元中</string>
+    <string name="linux_backup_create">バックアップを作成</string>
+    <string name="linux_backup_exporting">バックアップを作成中…</string>
+    <string name="linux_backup_export_failed">バックアップを作成または保存できませんでした</string>
 </resources>

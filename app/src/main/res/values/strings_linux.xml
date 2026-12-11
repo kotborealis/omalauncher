@@ -288,4 +288,15 @@
     <string name="link_paused">paused. no device reaches this one and it follows none until you resume.</string>
     <string name="link_activity">activity</string>
     <string name="link_activity_none">nothing yet</string>
+    <string name="linux_backup_pick">choose backup</string>
+    <string name="linux_backup_change">change backup</string>
+    <string name="linux_backup_remove">remove backup</string>
+    <string name="linux_backup_copying">copying backup…</string>
+    <string name="linux_backup_copy_failed">could not copy backup; choose it again</string>
+    <string name="linux_backup_warning">Matching files in the restored folders may be replaced.</string>
+    <string name="linux_stage_restore">restore backup</string>
+    <string name="linux_step_restore">Restoring backup</string>
+    <string name="linux_backup_create">create backup</string>
+    <string name="linux_backup_exporting">creating backup…</string>
+    <string name="linux_backup_export_failed">could not create or save backup</string>
 </resources>

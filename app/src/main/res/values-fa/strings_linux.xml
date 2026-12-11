@@ -288,4 +288,15 @@
     <string name="link_paused">مکث شده. تا ادامه ندهید، هیچ دستگاهی به این دستگاه نمی‌رسد و این دستگاه هم از هیچ‌کدام پیروی نمی‌کند.</string>
     <string name="link_activity">فعالیت</string>
     <string name="link_activity_none">هنوز چیزی نیست</string>
+    <string name="linux_backup_pick">انتخاب پشتیبان</string>
+    <string name="linux_backup_change">تغییر پشتیبان</string>
+    <string name="linux_backup_remove">حذف پشتیبان</string>
+    <string name="linux_backup_copying">در حال کپی پشتیبان…</string>
+    <string name="linux_backup_copy_failed">کپی پشتیبان نشد؛ دوباره انتخاب کنید</string>
+    <string name="linux_backup_warning">ممکن است فایل‌های همسان جایگزین شوند.</string>
+    <string name="linux_stage_restore">بازیابی پشتیبان</string>
+    <string name="linux_step_restore">در حال بازیابی پشتیبان</string>
+    <string name="linux_backup_create">ایجاد پشتیبان</string>
+    <string name="linux_backup_exporting">در حال ایجاد پشتیبان…</string>
+    <string name="linux_backup_export_failed">ایجاد یا ذخیره پشتیبان نشد</string>
 </resources>

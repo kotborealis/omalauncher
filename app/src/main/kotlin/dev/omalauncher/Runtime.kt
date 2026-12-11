@@ -310,7 +310,7 @@ class Runtime(
         scope.launch { themes.ensureRelease() }
     }
 
-    fun installLinux(agents: List<Agent>) = runLinux { bootstrap.install(agents) }
+    fun installLinux(agents: List<Agent>, backup: File? = null) = runLinux { bootstrap.install(agents, backup) }
 
     fun retryLinux() = if (linuxStopped) startLinux() else runLinux { bootstrap.run() }
 

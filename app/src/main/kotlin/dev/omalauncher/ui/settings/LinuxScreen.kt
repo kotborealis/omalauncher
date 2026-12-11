@@ -2,6 +2,7 @@ package dev.omalauncher.ui.settings
 
 import android.Manifest
 import android.os.Build
+import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -16,6 +17,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -34,11 +36,14 @@ import androidx.compose.ui.unit.dp
 import dev.omalauncher.Runtime
 import dev.omalauncher.R
 import dev.omalauncher.linux.AGENTS
+import dev.omalauncher.linux.BackupRestore
 import dev.omalauncher.linux.JobState
 import dev.omalauncher.linux.LinuxState
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import android.net.Uri
 import java.io.IOException
 import java.nio.file.FileVisitResult
 import java.nio.file.Files
@@ -81,11 +86,11 @@ fun LinuxScreen(
  * moves home to a new task, away from the dialog.
  */
 @Composable
-fun rememberLinuxInstall(runtime: Runtime): (List<String>) -> Unit {
+fun rememberLinuxInstall(runtime: Runtime): (List<String>, File?) -> Unit {
     val context = LocalContext.current
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
-    return { bins ->
-        runtime.installLinux(AGENTS.filter { it.bin in bins })
+    return { bins, backup ->
+        runtime.installLinux(AGENTS.filter { it.bin in bins }, backup)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             !context.hasPermission(Manifest.permission.POST_NOTIFICATIONS)
         ) {
@@ -97,6 +102,36 @@ fun rememberLinuxInstall(runtime: Runtime): (List<String>) -> Unit {
 @Composable
 private fun InstallOffer(runtime: Runtime) {
     var picked by rememberSaveable { mutableStateOf(listOf(AGENTS.first().bin)) }
+    var backup by remember { mutableStateOf<File?>(null) }
+    var backupName by remember { mutableStateOf<String?>(null) }
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var backupError by remember { mutableStateOf(false) }
+    var copying by remember { mutableStateOf(false) }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) scope.launch {
+            copying = true
+            backupError = false
+            val copied = withContext(Dispatchers.IO) {
+                runCatching {
+                    val name = context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
+                        if (it.moveToFirst()) it.getString(0) else null
+                    }?.substringAfterLast('/')?.takeIf { it.isNotBlank() && it != "." && it != ".." } ?: "backup.tar.gz"
+                    val dest = File(context.filesDir, "backup-pending-${System.currentTimeMillis()}.tar.gz")
+                    (context.contentResolver.openInputStream(uri) ?: error("Unable to open backup")).use { input -> BackupRestore.copyCapped(input, dest) }
+                    BackupRestore.read(dest)
+                    Pair(dest, name)
+                }
+            }
+            backupError = copied.isFailure
+            if (copied.isSuccess) {
+                backup?.delete()
+                backup = copied.getOrNull()?.first
+                backupName = copied.getOrNull()?.second
+            }
+            copying = false
+        }
+    }
     val install = rememberLinuxInstall(runtime)
     BasicText(stringResource(R.string.linux_offer_title), style = Mono.copy(fontSize = TextSize.Large))
     Spacer(Modifier.height(8.dp))
@@ -105,15 +140,49 @@ private fun InstallOffer(runtime: Runtime) {
         style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small),
     )
     Spacer(Modifier.height(16.dp))
-    PrimaryButton(if (picked.isEmpty()) stringResource(R.string.linux_install) else pluralStringResource(R.plurals.linux_install_with_agents, picked.size, picked.size), Modifier.takesPassedKeys().passesKeys()) {
-        install(picked)
+    if (copying) BasicText(stringResource(R.string.linux_backup_copying), style = Mono.copy(color = Palette.muted))
+    else PrimaryButton(if (picked.isEmpty()) stringResource(R.string.linux_install) else pluralStringResource(R.plurals.linux_install_with_agents, picked.size, picked.size), Modifier.takesPassedKeys().passesKeys()) {
+        if (!backupError) install(picked, backup)
     }
+    BracketAction(stringResource(if (backupName == null) R.string.linux_backup_pick else R.string.linux_backup_change), Palette.accent, Modifier.passesKeys()) { picker.launch(arrayOf("application/gzip", "application/x-gzip", "*/*")) }
+    backupName?.let { BasicText(it, style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small)) }
+    if (backup != null) BracketAction(stringResource(R.string.linux_backup_remove), Palette.muted, Modifier.passesKeys()) {
+        backup?.delete(); backup = null; backupName = null
+    }
+    if (backupError) BasicText(stringResource(R.string.linux_backup_copy_failed), style = Mono.copy(color = Palette.red))
+    BasicText(stringResource(R.string.linux_backup_warning), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Small))
     Spacer(Modifier.height(24.dp))
     AgentPicker(picked) { bin -> picked = if (bin in picked) picked - bin else picked + bin }
 }
 
 @Composable
 private fun Installed(runtime: Runtime) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var exporting by remember { mutableStateOf(false) }
+    var exportError by remember { mutableStateOf(false) }
+    var pendingArchive by remember { mutableStateOf<File?>(null) }
+    val exportPicker = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/gzip")) { uri: Uri? ->
+        val archive = pendingArchive
+        pendingArchive = null
+        if (uri != null && archive != null) scope.launch {
+            exporting = true
+            exportError = false
+            val result = withContext(Dispatchers.IO) {
+                runCatching {
+                    (context.contentResolver.openOutputStream(uri) ?: error("Unable to open destination")).use { output ->
+                        archive.inputStream().buffered().use { input -> input.copyTo(output) }
+                    }
+                }
+            }
+            archive.delete()
+            exportError = result.isFailure
+            exporting = false
+        } else {
+            archive?.delete()
+            exporting = false
+        }
+    }
     var size by remember { mutableStateOf<Long?>(null) }
     LaunchedEffect(Unit) { size = withContext(Dispatchers.IO) { diskUsage(runtime.proot.rootfs) } }
     var confirm by remember { mutableStateOf(false) }
@@ -138,6 +207,29 @@ private fun Installed(runtime: Runtime) {
     Spacer(Modifier.height(8.dp))
     CpuPinningRow(runtime)
     Spacer(Modifier.height(16.dp))
+    when {
+        exporting -> BasicText(stringResource(R.string.linux_backup_exporting), style = Mono.copy(color = Palette.muted))
+        else -> BracketAction(stringResource(R.string.linux_backup_create), Palette.accent, Modifier.passesKeys()) {
+            scope.launch {
+                exporting = true
+                exportError = false
+                val archive = withContext(Dispatchers.IO) {
+                    runCatching {
+                        File(context.cacheDir, "backup-export-${System.currentTimeMillis()}.tar.gz").also {
+                            BackupRestore.create(runtime.proot, it)
+                        }
+                    }
+                }
+                pendingArchive = archive.getOrNull()
+                if (archive.isSuccess) exportPicker.launch("omalauncher-backup.tar.gz")
+                else {
+                    exportError = true
+                    exporting = false
+                }
+            }
+        }
+    }
+    if (exportError) BasicText(stringResource(R.string.linux_backup_export_failed), style = Mono.copy(color = Palette.red))
     val ask = remember { FocusRequester() }
     val cancel = remember { FocusRequester() }
     if (!confirm) {

@@ -233,4 +233,15 @@
     <string name="link_paused">duraklatıldı. sen sürdürene kadar hiçbir cihaz buna ulaşamaz ve bu cihaz hiçbirini izlemez.</string>
     <string name="link_activity">etkinlik</string>
     <string name="link_activity_none">henüz yok</string>
+    <string name="linux_backup_pick">yedek seç</string>
+    <string name="linux_backup_change">yedek değiştir</string>
+    <string name="linux_backup_remove">yedek kaldır</string>
+    <string name="linux_backup_copying">yedek kopyalanıyor…</string>
+    <string name="linux_backup_copy_failed">kopyalanamadı; yeniden seçin</string>
+    <string name="linux_backup_warning">Eşleşen dosyalar değiştirilebilir.</string>
+    <string name="linux_stage_restore">yedek geri yükle</string>
+    <string name="linux_step_restore">Yedek geri yükleniyor</string>
+    <string name="linux_backup_create">yedek oluştur</string>
+    <string name="linux_backup_exporting">yedek oluşturuluyor…</string>
+    <string name="linux_backup_export_failed">yedek oluşturulamadı veya kaydedilemedi</string>
 </resources>

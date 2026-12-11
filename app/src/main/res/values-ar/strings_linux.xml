@@ -308,4 +308,15 @@
     <string name="link_paused">متوقف مؤقتا. لا يصل أي جهاز إلى هذا الجهاز ولا يتبع هو أي جهاز حتى تستأنف.</string>
     <string name="link_activity">النشاط</string>
     <string name="link_activity_none">لا شيء بعد</string>
+    <string name="linux_backup_pick">اختر نسخة احتياطية</string>
+    <string name="linux_backup_change">تغيير النسخة</string>
+    <string name="linux_backup_remove">إزالة النسخة</string>
+    <string name="linux_backup_copying">جارٍ نسخ النسخة…</string>
+    <string name="linux_backup_copy_failed">تعذر النسخ؛ اختر مجددًا</string>
+    <string name="linux_backup_warning">قد تُستبدل الملفات المتطابقة.</string>
+    <string name="linux_stage_restore">استعادة النسخة</string>
+    <string name="linux_step_restore">جارٍ استعادة النسخة</string>
+    <string name="linux_backup_create">إنشاء نسخة احتياطية</string>
+    <string name="linux_backup_exporting">جارٍ إنشاء النسخة…</string>
+    <string name="linux_backup_export_failed">تعذر إنشاء النسخة أو حفظها</string>
 </resources>

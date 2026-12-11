@@ -1,5 +1,9 @@
 package dev.omalauncher.ui.settings
 
+import android.net.Uri
+import android.provider.OpenableColumns
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
@@ -50,6 +54,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.stringResource
 import dev.omalauncher.R
 import dev.omalauncher.linux.AGENTS
+import dev.omalauncher.linux.BackupRestore
 import dev.omalauncher.linux.Agent
 import androidx.compose.runtime.rememberCoroutineScope
 import dev.omalauncher.Runtime
@@ -72,17 +77,48 @@ import dev.omalauncher.ui.hexColor
 import dev.omalauncher.ui.holdsKeys
 import dev.omalauncher.ui.passesKeys
 import dev.omalauncher.ui.takesPassedKeys
+import java.io.File
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 @Composable
 internal fun SetupScreen(runtime: Runtime) {
     val themes = runtime.themes
+    val scope = rememberCoroutineScope()
     var linux by rememberSaveable { mutableStateOf(false) }
     // Claude Code first, like Omarchy's default agent.
     var picked by rememberSaveable { mutableStateOf(listOf(AGENTS.first().bin)) }
     var started by remember { mutableStateOf(false) }
     val install = rememberLinuxInstall(runtime)
+    var backup by remember { mutableStateOf<Pair<File, String>?>(null) }
+    val backupName = backup?.second
+    var backupError by remember { mutableStateOf(false) }
+    var copyingBackup by remember { mutableStateOf(false) }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
+        if (uri != null) scope.launch {
+            copyingBackup = true
+            backupError = false
+            val result = withContext(Dispatchers.IO) {
+                runCatching {
+                    val name = context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
+                        if (it.moveToFirst()) it.getString(0) else null
+                    }?.substringAfterLast('/')?.takeIf { it.isNotBlank() && it != "." && it != ".." } ?: "backup.tar.gz"
+                    val dest = File(context.filesDir, "backup-pending-${System.currentTimeMillis()}.tar.gz")
+                    (context.contentResolver.openInputStream(uri) ?: error("Unable to open backup")).use { input -> BackupRestore.copyCapped(input, dest) }
+                    BackupRestore.read(dest)
+                    Pair(dest, name)
+                }
+            }
+            backupError = result.isFailure
+            if (result.isSuccess) {
+                backup?.first?.delete()
+                backup = result.getOrNull()
+            }
+            copyingBackup = false
+        }
+    }
     var error by remember { mutableStateOf<String?>(null) }
-    val scope = rememberCoroutineScope()
 
     fun fetchTheme() {
         error = null
@@ -104,16 +140,18 @@ internal fun SetupScreen(runtime: Runtime) {
                 if (started) {
                     ThemeDownloadProgress(themes.choices.firstOrNull { it.name == themes.picked }?.title?.lowercase() ?: themes.picked, error, onRetry = ::fetchTheme, onSkip = runtime::finishWelcome)
                 } else {
-                    Welcome(themes, pickedFocus, linux, { linux = !linux }, picked) { bin -> picked = if (bin in picked) picked - bin else picked + bin }
+                    Welcome(themes, pickedFocus, linux, { linux = !linux }, picked, backupName, copyingBackup, backupError, { picker.launch(arrayOf("application/gzip", "application/x-gzip", "*/*")) }, { backup?.first?.delete(); backup = null }) { bin -> picked = if (bin in picked) picked - bin else picked + bin }
                 }
             }
         }
         if (!started) {
             Column(Modifier.widthIn(max = 560.dp).fillMaxWidth().padding(start = Gutter, end = Gutter, top = 12.dp, bottom = 16.dp)) {
                 Appear(3) {
-                    StartButton(linux) {
+                    if (copyingBackup) BasicText(stringResource(R.string.linux_backup_copying), style = Mono.copy(color = Subtle))
+                    else StartButton(linux) {
+                        if (backupError) return@StartButton
                         started = true
-                        if (linux) install(picked)
+                        if (linux) install(picked, backup?.first)
                         fetchTheme()
                     }
                 }
@@ -140,6 +178,11 @@ private fun Welcome(
     linux: Boolean,
     onToggleLinux: () -> Unit,
     picked: List<String>,
+    backupName: String?,
+    copyingBackup: Boolean,
+    backupError: Boolean,
+    pickBackup: () -> Unit,
+    removeBackup: () -> Unit,
     onToggle: (String) -> Unit,
 ) {
     Appear(0) {
@@ -172,6 +215,15 @@ private fun Welcome(
             if (linux) {
                 Spacer(Modifier.height(24.dp))
                 AgentPicker(picked, onToggle)
+                Spacer(Modifier.height(16.dp))
+                BracketAction(stringResource(if (backupName == null) R.string.linux_backup_pick else R.string.linux_backup_change), Palette.accent, Modifier.passesKeys(), pickBackup)
+                if (backupName != null) {
+                    BasicText(backupName, style = Mono.copy(color = Subtle, fontSize = TextSize.Small))
+                    BracketAction(stringResource(R.string.linux_backup_remove), Palette.muted, Modifier.passesKeys(), removeBackup)
+                }
+                if (copyingBackup) BasicText(stringResource(R.string.linux_backup_copying), style = Mono.copy(color = Subtle))
+                if (backupError) BasicText(stringResource(R.string.linux_backup_copy_failed), style = Mono.copy(color = Palette.red))
+                BasicText(stringResource(R.string.linux_backup_warning), style = Mono.copy(color = Subtle, fontSize = TextSize.Small))
             }
         }
     }

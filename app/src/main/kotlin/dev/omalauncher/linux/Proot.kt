@@ -63,6 +63,13 @@ class Proot(
      */
     private val linkStore = File(rootfs, "var/lib/proot/l2s")
 
+    internal val backupRoots =
+        listOf(rootfs, LauncherData.omarchyDir(context), LauncherData.widgetsDir(context), LauncherData.styleDir(context),
+            LauncherData.homeDir(context), LauncherData.userThemesDir(context), LauncherData.userBackgroundsDir(context))
+    internal val backupGuestBinds =
+        listOf(".config/omalauncher/widgets", ".config/omalauncher/style", ".config/omalauncher/home",
+            ".config/omarchy/themes", ".config/omarchy/backgrounds")
+
     private val dataBinds =
         listOf(
             "$GUEST_HOME/.local/share/omarchy" to LauncherData.omarchyDir(context),

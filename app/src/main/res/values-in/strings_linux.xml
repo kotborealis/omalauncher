@@ -229,4 +229,15 @@
     <string name="link_paused">dijeda. tidak ada perangkat yang bisa menjangkau perangkat ini dan perangkat ini tidak mengikuti yang lain sampai kamu melanjutkan.</string>
     <string name="link_activity">aktivitas</string>
     <string name="link_activity_none">belum ada</string>
+    <string name="linux_backup_pick">pilih cadangan</string>
+    <string name="linux_backup_change">ubah cadangan</string>
+    <string name="linux_backup_remove">hapus cadangan</string>
+    <string name="linux_backup_copying">menyalin cadangan…</string>
+    <string name="linux_backup_copy_failed">gagal menyalin; pilih lagi</string>
+    <string name="linux_backup_warning">File yang cocok dapat diganti.</string>
+    <string name="linux_stage_restore">pulihkan cadangan</string>
+    <string name="linux_step_restore">Memulihkan cadangan</string>
+    <string name="linux_backup_create">buat cadangan</string>
+    <string name="linux_backup_exporting">membuat cadangan…</string>
+    <string name="linux_backup_export_failed">gagal membuat atau menyimpan cadangan</string>
 </resources>

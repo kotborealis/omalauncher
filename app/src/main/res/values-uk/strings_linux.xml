@@ -243,4 +243,15 @@
     <string name="link_paused">на паузі. жоден пристрій не дістанеться до цього, і він ні за ким не стежить, доки не відновиш.</string>
     <string name="link_activity">активність</string>
     <string name="link_activity_none">поки нічого</string>
+    <string name="linux_backup_pick">вибрати резервну копію</string>
+    <string name="linux_backup_change">змінити копію</string>
+    <string name="linux_backup_remove">видалити копію</string>
+    <string name="linux_backup_copying">копіювання резервної копії…</string>
+    <string name="linux_backup_copy_failed">не вдалося скопіювати; виберіть знову</string>
+    <string name="linux_backup_warning">Однакові файли можуть бути замінені.</string>
+    <string name="linux_stage_restore">відновити копію</string>
+    <string name="linux_step_restore">Відновлення копії</string>
+    <string name="linux_backup_create">створити резервну копію</string>
+    <string name="linux_backup_exporting">створення копії…</string>
+    <string name="linux_backup_export_failed">не вдалося створити або зберегти копію</string>
 </resources>

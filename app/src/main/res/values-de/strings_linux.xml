@@ -234,4 +234,15 @@
     <string name="link_paused">pausiert. kein gerät erreicht dieses und es folgt keinem, bis du fortsetzt.</string>
     <string name="link_activity">aktivität</string>
     <string name="link_activity_none">noch nichts</string>
+    <string name="linux_backup_pick">backup auswählen</string>
+    <string name="linux_backup_change">backup ändern</string>
+    <string name="linux_backup_remove">backup entfernen</string>
+    <string name="linux_backup_copying">backup wird kopiert…</string>
+    <string name="linux_backup_copy_failed">backup konnte nicht kopiert werden; wähle es erneut</string>
+    <string name="linux_backup_warning">Übereinstimmende Dateien in den wiederhergestellten Ordnern können ersetzt werden.</string>
+    <string name="linux_stage_restore">backup wiederherstellen</string>
+    <string name="linux_step_restore">Backup wird wiederhergestellt</string>
+    <string name="linux_backup_create">backup erstellen</string>
+    <string name="linux_backup_exporting">backup wird erstellt…</string>
+    <string name="linux_backup_export_failed">backup konnte nicht erstellt oder gespeichert werden</string>
 </resources>

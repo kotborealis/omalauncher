@@ -229,4 +229,15 @@
     <string name="link_paused">已暂停。恢复之前，任何设备都无法访问此设备，它也不跟随任何设备。</string>
     <string name="link_activity">活动</string>
     <string name="link_activity_none">暂无</string>
+    <string name="linux_backup_pick">选择备份</string>
+    <string name="linux_backup_change">更改备份</string>
+    <string name="linux_backup_remove">移除备份</string>
+    <string name="linux_backup_copying">正在复制备份…</string>
+    <string name="linux_backup_copy_failed">无法复制，请重新选择</string>
+    <string name="linux_backup_warning">还原目录中的同名文件可能被替换。</string>
+    <string name="linux_stage_restore">恢复备份</string>
+    <string name="linux_step_restore">正在恢复备份</string>
+    <string name="linux_backup_create">创建备份</string>
+    <string name="linux_backup_exporting">正在创建备份…</string>
+    <string name="linux_backup_export_failed">无法创建或保存备份</string>
 </resources>
