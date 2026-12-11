@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Omalauncher</string>
+    <string name="app_name">omalauncher-kbrls</string>
     <string name="wallpaper_label">Omarchy</string>
     <string name="wallpaper_description">현재 Omarchy 테마의 배경입니다. 시스템 색상이 테마를 따릅니다.</string>
     <!-- Names of the app's windows in Recents. -->
