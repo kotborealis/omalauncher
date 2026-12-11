@@ -101,4 +101,10 @@
     <string name="home_news_seconds">sec</string>
     <string name="home_clear_text">clear</string>
     <string name="home_add_android_widget">Add Android widget</string>
+    <string name="home_widget_configure">Configure</string>
+    <string name="home_widget_scale">Scale</string>
+    <string name="home_widget_scale_percent">%1$d%%</string>
+    <string name="home_widget_scale_reset">Reset</string>
+    <string name="home_widget_scale_done">Done</string>
+    <string name="home_widget_move_to_owl">Move to OWL (ID %1$d)</string>
 </resources>

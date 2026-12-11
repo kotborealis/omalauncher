@@ -92,6 +92,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
@@ -335,6 +336,7 @@ private fun Node(
     parent: Any?,
 ) {
     when (node) {
+        is WNode.AndroidWidget -> AndroidWidgetNode(node, env, inst, parent)
         is WNode.Element -> Element(node, env, inst, parent)
         is WNode.If -> {
             val cond by remember(node, env) { derivedStateOf { inst.eval(node.cond, env, "if").truthy } }
@@ -379,6 +381,33 @@ private fun Node(
         }
         is WNode.Draw -> {}
     }
+}
+
+@Composable
+private fun AndroidWidgetNode(node: WNode.AndroidWidget, env: Env, inst: WidgetInstance, parent: Any?) {
+    val services = inst.androidWidgetServices
+    val element = remember(node) { WNode.Element("AndroidWidget", node.props, emptyMap(), emptyMap(), emptyList(), node.pos) }
+    val props = remember(element, env, inst) { Props(element, env, inst) }
+    val modifier = common(props, parent)
+    val view = remember(node, inst) { services?.acquire(node.appWidgetId) }
+    DisposableEffect(view) { onDispose { services?.release(node.appWidgetId, view) } }
+    if (services == null || view == null) {
+        LaunchedEffect(node, inst) { inst.report("AndroidWidget ${node.appWidgetId}: widget is missing, unbound, on home, or already in use") }
+        return
+    }
+    SideEffect { services.setScale(node.appWidgetId, inst.androidWidgetScale(node.appWidgetId)) }
+    AndroidView(
+        factory = { view },
+        modifier = modifier,
+        update = { it ->
+            it.post {
+                val density = it.resources.displayMetrics.density
+                val width = (it.width / density).toInt()
+                val height = (it.height / density).toInt()
+                services.updateSize(node.appWidgetId, width, height)
+            }
+        },
+    )
 }
 
 private val SIZING = setOf("width", "height", "size", "fill", "weight")

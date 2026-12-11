@@ -39,6 +39,7 @@ data class TilePage(
 data class HomeLayout(
     val columns: Int,
     val pages: List<PageEntry>,
+    val androidWidgetScales: Map<Int, Int> = emptyMap(),
 )
 
 /** Agents and the user edit layout.toml too: keys it doesn't know at the top are kept, as in style.toml. */
@@ -104,6 +105,7 @@ object HomeFile {
             out[columnsKey(screen)] = l.columns.toDouble()
             out[pageKey(screen)] = encodePages(l)
         }
+        out["androidWidgetScales"] = LinkedHashMap(layout.androidWidgetScales.mapKeys { it.key.toString() }.mapValues { it.value.toDouble() })
         return out
     }
 
@@ -146,7 +148,22 @@ object HomeFile {
             if (screen != Screen.MAIN && pageKey(screen) !in table && columnsKey(screen) !in table) continue
             screens[screen] = decodeScreen(table, screen, columnsOf(screen), problems)
         }
-        return Decoded(screens.getValue(Screen.MAIN), screens, problems)
+        val main = screens.getValue(Screen.MAIN)
+        val scales = (table["androidWidgetScales"] as? Map<*, *>).orEmpty().mapNotNull { (id, value) ->
+            val widgetId = (id as? String)?.toIntOrNull()?.takeIf { it >= 0 } ?: return@mapNotNull null
+            val scale = when (value) {
+                is Double -> if (value.isFinite() && value == Math.rint(value)) value.toInt().coerceIn(50, 200) else return@mapNotNull null
+                is Int -> value.coerceIn(50, 200)
+                else -> return@mapNotNull null
+            }
+            widgetId to scale
+        }.toMap()
+        if (table["androidWidgetScales"] != null &&
+            (table["androidWidgetScales"] !is Map<*, *> || scales.size != (table["androidWidgetScales"] as? Map<*, *>)?.size)
+        ) {
+            problems += "androidWidgetScales: invalid widget scale entries were ignored"
+        }
+        return Decoded(main.copy(androidWidgetScales = scales), screens, problems)
     }
 
     private fun decodeScreen(

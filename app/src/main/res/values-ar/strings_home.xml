@@ -109,4 +109,10 @@
     <string name="home_news_seconds">ثوان</string>
     <string name="home_clear_text">مسح</string>
     <string name="home_add_android_widget">إضافة أداة Android</string>
+    <string name="home_widget_configure">تهيئة</string>
+    <string name="home_widget_scale">المقياس</string>
+    <string name="home_widget_scale_percent">%1$d%%</string>
+    <string name="home_widget_scale_reset">إعادة ضبط</string>
+    <string name="home_widget_scale_done">تم</string>
+    <string name="home_widget_move_to_owl">نقل إلى OWL (المعرّف %1$d)</string>
 </resources>

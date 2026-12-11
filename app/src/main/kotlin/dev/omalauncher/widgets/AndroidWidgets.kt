@@ -25,6 +25,7 @@ class AndroidWidgets(
     private val preferences = appContext.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
     private val views = mutableMapOf<Int, AppWidgetHostView>()
     private val sizes = mutableMapOf<Int, Pair<Int, Int>>()
+    private val leases = mutableSetOf<Int>()
     val records = mutableStateListOf<AndroidWidgetRecord>()
 
     init {
@@ -51,6 +52,8 @@ class AndroidWidgets(
 
     fun remove(appWidgetId: Int) {
         if (records.removeAll { it.appWidgetId == appWidgetId }) persist()
+        leases.remove(appWidgetId)
+        sizes.remove(appWidgetId)
         preferences.edit().remove(providerKey(appWidgetId)).remove(homeKey(appWidgetId)).apply()
         views.remove(appWidgetId)?.let { view ->
             (view.parent as? ViewGroup)?.removeView(view)
@@ -66,6 +69,40 @@ class AndroidWidgets(
             "No provider metadata for app widget ID: $appWidgetId"
         }
         return views.getOrPut(appWidgetId) { host.createView(appContext, appWidgetId, info) }
+    }
+
+    @Synchronized
+    fun acquireHome(appWidgetId: Int): AppWidgetHostView? {
+        val record = records.firstOrNull { it.appWidgetId == appWidgetId } ?: return null
+        if (!record.onHome || !leases.add(appWidgetId)) return null
+        return runCatching { view(appWidgetId) }.getOrElse {
+            leases.remove(appWidgetId)
+            null
+        }
+    }
+
+    fun releaseHome(appWidgetId: Int, view: AppWidgetHostView?) = release(appWidgetId, view)
+
+    @Synchronized
+    fun acquire(appWidgetId: Int): AppWidgetHostView? {
+        val record = records.firstOrNull { it.appWidgetId == appWidgetId } ?: return null
+        if (record.onHome || !leases.add(appWidgetId)) return null
+        return runCatching { view(appWidgetId) }.getOrElse {
+            leases.remove(appWidgetId)
+            null
+        }
+    }
+
+    @Synchronized
+    fun release(appWidgetId: Int, view: AppWidgetHostView?) {
+        if (views[appWidgetId] === view) leases.remove(appWidgetId)
+    }
+
+    fun setScale(appWidgetId: Int, scalePercent: Int) {
+        val view = views[appWidgetId] ?: return
+        val scale = scalePercent.coerceIn(50, 200) / 100f
+        view.scaleX = scale
+        view.scaleY = scale
     }
 
     fun updateSize(appWidgetId: Int, widthDp: Int, heightDp: Int) {

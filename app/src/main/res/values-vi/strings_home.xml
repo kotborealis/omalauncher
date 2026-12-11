@@ -99,4 +99,10 @@
     <string name="home_news_seconds">giây</string>
     <string name="home_clear_text">xóa</string>
     <string name="home_add_android_widget">Thêm tiện ích Android</string>
+    <string name="home_widget_configure">Định cấu hình</string>
+    <string name="home_widget_scale">Tỷ lệ</string>
+    <string name="home_widget_scale_percent">%1$d%%</string>
+    <string name="home_widget_scale_reset">Đặt lại</string>
+    <string name="home_widget_scale_done">Xong</string>
+    <string name="home_widget_move_to_owl">Chuyển sang OWL (ID %1$d)</string>
 </resources>

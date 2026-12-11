@@ -47,6 +47,17 @@ class HomeFileTest {
         assertEquals(source, decoded.layout)
     }
 
+    @Test fun writesAndReadsAndroidWidgetScales() {
+        val source = HomeLayout(6, listOf(TilePage(listOf(AndroidWidgetTile(431)))), mapOf(431 to 125))
+        val text = Toml.write(HomeFile.encode(emptyMap(), source), HomeFile.HEADER)
+        assertEquals(source, HomeFile.decode(Toml.parse(text), 6).layout)
+    }
+
+    @Test fun clampsAndroidWidgetScales() {
+        val decoded = HomeFile.decode(Toml.parse("""androidWidgetScales = { "431" = 999 }"""), 6)
+        assertEquals(mapOf(431 to 200), decoded.layout.androidWidgetScales)
+    }
+
     @Test fun keepsKeysItDoesntKnow() {
         val table = Toml.parse("version = 1\nfuture = \"x\"\n[[page]]\nface = \"a.owl\"\n")
         assertEquals("x", HomeFile.encode(table, layout)["future"])

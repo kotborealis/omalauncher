@@ -83,6 +83,9 @@ import dev.omalauncher.widgets.lang.textOrNull
 import dev.omalauncher.widgets.lang.textFields
 
 interface Services {
+    val androidWidgetServices: dev.omalauncher.widgets.AndroidWidgets?
+        get() = null
+    fun androidWidgetScale(appWidgetId: Int): Int = 100
     suspend fun cmd(
         command: String,
         timeoutSeconds: Int,
@@ -197,6 +200,8 @@ class WidgetInstance(
     private val foreground: () -> Boolean = { false },
     private val onRetract: (String) -> Unit = {},
 ) : Host {
+    val androidWidgetServices get() = services.androidWidgetServices
+    fun androidWidgetScale(appWidgetId: Int) = services.androidWidgetScale(appWidgetId)
     override val budget = Budget()
     val root = Env.root(this)
     private val frameTime = mutableDoubleStateOf(0.0)

@@ -56,12 +56,15 @@ class MainActivity : ComponentActivity() {
     private val imagePicker = ImagePicker(this) { runtime }
     private val asks = WidgetAsks(this)
     private var pendingAndroidWidgetId: Int? = null
+    private var pendingAndroidWidgetPage = 1
+    private var reconfiguringAndroidWidget = false
     private val androidWidgetBinding =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             val id = pendingAndroidWidgetId ?: return@registerForActivityResult
             if (result.resultCode != RESULT_OK) {
-                runtime.widgets.androidWidgets.remove(id)
+                if (!reconfiguringAndroidWidget) runtime.widgets.androidWidgets.remove(id)
                 pendingAndroidWidgetId = null
+                reconfiguringAndroidWidget = false
                 return@registerForActivityResult
             }
             val selectedId = result.data?.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id) ?: id
@@ -72,9 +75,12 @@ class MainActivity : ComponentActivity() {
     private val androidWidgetConfiguration =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             val id = pendingAndroidWidgetId ?: return@registerForActivityResult
-            if (result.resultCode == RESULT_OK) saveAndroidWidget(id)
-            else runtime.widgets.androidWidgets.remove(id)
+            if (result.resultCode == RESULT_OK) {
+                if (reconfiguringAndroidWidget) runtime.widgets.home.changed(id) else saveAndroidWidget(id)
+            }
+            else if (!reconfiguringAndroidWidget) runtime.widgets.androidWidgets.remove(id)
             pendingAndroidWidgetId = null
+            reconfiguringAndroidWidget = false
         }
 
     override fun attachBaseContext(newBase: Context) {
@@ -85,6 +91,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         pendingAndroidWidgetId = savedInstanceState?.getInt(PENDING_ANDROID_WIDGET_ID)?.takeIf { it >= 0 }
+        pendingAndroidWidgetPage = savedInstanceState?.getInt(PENDING_ANDROID_WIDGET_PAGE, 1) ?: 1
+        reconfiguringAndroidWidget = savedInstanceState?.getBoolean(RECONFIGURING_ANDROID_WIDGET) ?: false
         // While a backup or device transfer runs, Android gives the process a plain Application, and Home starts this activity in it anyway.
         if (application !is App) {
             finish()
@@ -95,6 +103,7 @@ class MainActivity : ComponentActivity() {
         state.onSettings = { page, homePage -> runtime.openSettings(page, homePage) }
         state.onAddAndroidWidget = ::showAndroidWidgetPicker
         state.onSelectAndroidWidget = ::bindAndroidWidget
+        state.onConfigureAndroidWidget = ::configureAndroidWidget
         setContent {
             KeyIndicated { LauncherDirection { LauncherRoot(runtime, state) } }
             SystemBarsEffect(this@MainActivity)
@@ -248,6 +257,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         pendingAndroidWidgetId?.let { outState.putInt(PENDING_ANDROID_WIDGET_ID, it) }
+        outState.putInt(PENDING_ANDROID_WIDGET_PAGE, pendingAndroidWidgetPage)
+        outState.putBoolean(RECONFIGURING_ANDROID_WIDGET, reconfiguringAndroidWidget)
         super.onSaveInstanceState(outState)
     }
 
@@ -263,6 +274,8 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun bindAndroidWidget(providerInfo: AppWidgetProviderInfo) {
+        pendingAndroidWidgetPage = state.currentPage
+        reconfiguringAndroidWidget = false
         val id = runtime.widgets.androidWidgets.allocateId()
         pendingAndroidWidgetId = id
         val manager = AppWidgetManager.getInstance(this)
@@ -301,12 +314,30 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun saveAndroidWidget(id: Int) {
-        if (runtime.widgets.androidWidgets.add(id)) runtime.widgets.home.changed(id)
+        if (runtime.widgets.androidWidgets.add(id)) {
+            runtime.widgets.layout.setPage("android-widget:$id", pendingAndroidWidgetPage)
+            runtime.widgets.home.changed(id)
+        }
         else runtime.widgets.androidWidgets.remove(id)
+    }
+
+    private fun configureAndroidWidget(id: Int) {
+        val info = AppWidgetManager.getInstance(this).getAppWidgetInfo(id) ?: return
+        if (info.configure == null) return
+        pendingAndroidWidgetId = id
+        pendingAndroidWidgetPage = state.currentPage
+        reconfiguringAndroidWidget = true
+        androidWidgetConfiguration.launch(
+            Intent(AppWidgetManager.ACTION_APPWIDGET_CONFIGURE)
+                .setComponent(info.configure)
+                .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id),
+        )
     }
 
     private companion object {
         const val PENDING_ANDROID_WIDGET_ID = "pending_android_widget_id"
+        const val PENDING_ANDROID_WIDGET_PAGE = "pending_android_widget_page"
+        const val RECONFIGURING_ANDROID_WIDGET = "reconfiguring_android_widget"
     }
 
     private fun shortcut(keyCode: Int): Boolean {

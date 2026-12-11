@@ -77,4 +77,10 @@
     <string name="home_news_seconds">с</string>
     <string name="home_clear_text">очистити</string>
     <string name="home_add_android_widget">Додати віджет Android</string>
+    <string name="home_widget_configure">Налаштувати</string>
+    <string name="home_widget_scale">Масштаб</string>
+    <string name="home_widget_scale_percent">%1$d%%</string>
+    <string name="home_widget_scale_reset">Скинути</string>
+    <string name="home_widget_scale_done">Готово</string>
+    <string name="home_widget_move_to_owl">Перемістити до OWL (ID %1$d)</string>
 </resources>

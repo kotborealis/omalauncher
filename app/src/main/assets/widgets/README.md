@@ -8,6 +8,9 @@ left of your first one (docs/faces.md), and `app "name" { }` an app in the app d
 over the keyboard while typing in a terminal (docs/keybar.md), and `strip "name" { }` the strip of recent apps above home's prompt bar (docs/strip.md). Everything here and in docs/ is about widgets unless it says otherwise; the others are written
 the same way. Save a file and it appears within a second. Then run `owl-check <file>`:
 
+To embed an Android home-screen widget after moving it from its tile menu, use
+`AndroidWidget { id: 123 }`; see [docs/android-widgets.md](docs/android-widgets.md).
+
 ```
 $ owl-check 50-memory.owl
 50-memory.owl: compiles
@@ -85,7 +88,7 @@ A file holds declarations, then the nodes it shows:
   while a is null. Lists have `map`, `filter`, `sortBy` and the rest. Colors are the theme's names (`accent`,
   `foreground`, `muted`, `red`, ...), so widgets follow theme changes.
 - `meta { owl: 12 }` says which version of the language the file needs. Declare the highest it uses; without it,
-  it's 1. This launcher has 30.
+  it's 1. This launcher has 31.
 - Text is written in the language of whoever uses the widget. One meant for the store keeps its text in
   `strings { en { ... } id { ... } }` and shows `str.name`, the phone's language's (owl 16, see Text in more
   languages in docs/declarations.md).

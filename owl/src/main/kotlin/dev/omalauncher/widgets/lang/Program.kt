@@ -187,6 +187,12 @@ sealed interface WNode {
         override val pos: Int,
     ) : WNode
 
+    class AndroidWidget(
+        val appWidgetId: Int,
+        val props: Map<String, Ev>,
+        override val pos: Int,
+    ) : WNode
+
     class If(
         val cond: Ev,
         val then: List<WNode>,

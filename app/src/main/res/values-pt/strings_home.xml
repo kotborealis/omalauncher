@@ -76,4 +76,10 @@
     <string name="home_news_seconds">seg</string>
     <string name="home_clear_text">limpar</string>
     <string name="home_add_android_widget">Adicionar widget Android</string>
+    <string name="home_widget_configure">Configurar</string>
+    <string name="home_widget_scale">Escala</string>
+    <string name="home_widget_scale_percent">%1$d%%</string>
+    <string name="home_widget_scale_reset">Redefinir</string>
+    <string name="home_widget_scale_done">Concluído</string>
+    <string name="home_widget_move_to_owl">Mover para OWL (ID %1$d)</string>
 </resources>

@@ -72,4 +72,10 @@
     <string name="home_news_seconds">dtk</string>
     <string name="home_clear_text">hapus</string>
     <string name="home_add_android_widget">Tambahkan widget Android</string>
+    <string name="home_widget_configure">Konfigurasikan</string>
+    <string name="home_widget_scale">Skala</string>
+    <string name="home_widget_scale_percent">%1$d%%</string>
+    <string name="home_widget_scale_reset">Atur ulang</string>
+    <string name="home_widget_scale_done">Selesai</string>
+    <string name="home_widget_move_to_owl">Pindahkan ke OWL (ID %1$d)</string>
 </resources>

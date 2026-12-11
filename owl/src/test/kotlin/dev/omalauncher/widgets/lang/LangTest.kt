@@ -13,6 +13,23 @@ import java.util.concurrent.CountDownLatch
 import kotlin.concurrent.thread
 
 class LangTest {
+    @Test fun androidWidgetNeedsConstantNonnegativeId() {
+        val valid = Compiler.compile("widget {\nmeta { owl: 31 }\nAndroidWidget { id: 123 }\n}")
+        assertTrue(valid.root.single() is WNode.AndroidWidget)
+        val carousel = Compiler.compile(
+            "widget {\nmeta { owl: 31 }\nRow { scroll: true; AndroidWidget { id: 123; width: 240; height: 160 }; AndroidWidget { id: 124; width: 240; height: 160 } }\n}",
+        )
+        val row = carousel.root.single() as WNode.Element
+        assertEquals(true, row.props["scroll"]?.const?.truthy)
+        val first = row.children[0] as WNode.AndroidWidget
+        assertEquals(123, first.appWidgetId)
+        assertEquals(240.0, (first.props["width"]?.const as Num).v, 0.0)
+        assertEquals(160.0, (first.props["height"]?.const as Num).v, 0.0)
+        assertTrue(compileError("widget {\nmeta { owl: 31 }\nAndroidWidget { id: -1 }\n}").contains("non-negative integer"))
+        assertTrue(compileError("widget {\nmeta { owl: 31 }\nAndroidWidget { id: 1.5 }\n}").contains("non-negative integer"))
+        assertTrue(compileError("widget {\nmeta { owl: 31 }\nAndroidWidget { id: 1 + 2 }\n}").contains("constant"))
+        assertTrue(compileError("widget {\nmeta { owl: 30 }\nAndroidWidget { id: 1 }\n}").contains("needs owl 31"))
+    }
     private class TestHost(
         val program: Program?,
     ) : Host {

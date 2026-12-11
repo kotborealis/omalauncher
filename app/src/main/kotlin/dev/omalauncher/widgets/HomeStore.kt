@@ -20,6 +20,7 @@ class HomeStore(
     private val dir = LauncherData.homeDir(context)
     private val layout get() = engine.layout
     private val shortcuts get() = engine.shortcuts
+    val androidWidgetScales = linkedMapOf<Int, Int>()
 
     /** Keys this launcher doesn't know are written back as they were. */
     private var table: Map<String, Any> = emptyMap()
@@ -42,7 +43,7 @@ class HomeStore(
 
     private var applying = false
 
-    private val androidWidgetsAddedBeforeReady = linkedSetOf<Int>()
+    private val androidWidgetsAddedBeforeReady = linkedMapOf<Int, Int>()
 
     fun changed() {
         if (!applying && ready) synced.save()
@@ -53,7 +54,7 @@ class HomeStore(
         if (ready) {
             synced.save()
         } else if (engine.androidWidgets.records.any { it.appWidgetId == androidWidgetId && it.onHome }) {
-            androidWidgetsAddedBeforeReady += androidWidgetId
+            androidWidgetsAddedBeforeReady[androidWidgetId] = layout.page("android-widget:$androidWidgetId") ?: 1
         }
     }
 
@@ -72,10 +73,15 @@ class HomeStore(
             else -> read(text, atStart = true)
         }
         if (androidWidgetsAddedBeforeReady.isNotEmpty()) {
-            for (id in androidWidgetsAddedBeforeReady) engine.androidWidgets.setOnHome(id, true)
-            val canSave =
-                text == null || text.isBlank() || hash(text) == prefs.getString(WRITTEN, null) ||
-                    runCatching { "page" in Toml.parse(text) }.getOrDefault(false)
+            for ((id, page) in androidWidgetsAddedBeforeReady) {
+                if (engine.androidWidgets.records.any { it.appWidgetId == id }) {
+                    layout.setPage("android-widget:$id", page)
+                    engine.androidWidgets.setOnHome(id, true)
+                }
+            }
+            val canSave = text == null || text.isBlank() || hash(text) == prefs.getString(WRITTEN, null) ||
+                runCatching { "page" in Toml.parse(text) }.getOrDefault(false) ||
+                androidWidgetsAddedBeforeReady.keys.any { id -> engine.androidWidgets.records.any { it.appWidgetId == id } }
             androidWidgetsAddedBeforeReady.clear()
             if (canSave) synced.save()
         }
@@ -106,9 +112,15 @@ class HomeStore(
         // Says nothing about pages, as a file of only `version`: nothing to move, and apps left out mustn't all come off.
         if ("page" !in parsed) {
             synced.setProblems(listOf("$FILE: no [[page]]; home stays as it is"))
+            if ("androidWidgetScales" in parsed) {
+                androidWidgetScales.clear()
+                androidWidgetScales.putAll(HomeFile.decode(parsed, layout.columnsOf(Screen.MAIN), layout::columnsOf).layout.androidWidgetScales)
+            }
             return
         }
         val decoded = HomeFile.decode(parsed, layout.columnsOf(Screen.MAIN), layout::columnsOf)
+        androidWidgetScales.clear()
+        androidWidgetScales.putAll(decoded.layout.androidWidgetScales)
         val problems = ArrayList(decoded.problems)
         val gone = apply(decoded.layout, problems)
         for (screen in Screen.entries) {
@@ -142,7 +154,11 @@ class HomeStore(
                     }
             if (tiles.isNotEmpty()) pages += TilePage(tiles)
         }
-        return HomeLayout(layout.columnsOf(screen), pages)
+        return HomeLayout(
+            layout.columnsOf(screen),
+            pages,
+            if (screen == Screen.MAIN) androidWidgetScales else emptyMap(),
+        )
     }
 
     private fun applyOn(

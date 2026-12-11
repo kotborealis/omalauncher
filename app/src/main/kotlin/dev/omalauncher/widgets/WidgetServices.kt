@@ -164,6 +164,8 @@ class WidgetServices(
     private val runtime: Runtime,
     private val scope: CoroutineScope,
 ) : Services {
+    override val androidWidgetServices get() = runtime.widgets.androidWidgets
+    override fun androidWidgetScale(appWidgetId: Int) = runtime.widgets.home.androidWidgetScales[appWidgetId] ?: 100
     val shells = ShellPool(proot, 3)
 
     private val actionShell = GuestShell(proot)

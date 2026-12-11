@@ -13,7 +13,7 @@ class Compiler private constructor(
 
         const val MAX_SCREEN_NODES = 1000
 
-        const val LEVEL = 30
+        const val LEVEL = 31
         private const val MAX_ASSET_BYTES = 2 shl 20
 
         private const val MAX_PAGE = 1000
@@ -1094,6 +1094,21 @@ class Compiler private constructor(
         body.decls.firstOrNull()?.let { fail("declarations belong at the top of the widget", it.pos) }
         components[n.type]?.let { return use(n, it, scope) }
         val kind = KINDS[n.type] ?: fail("unknown node '${n.type}' (${(KINDS.keys + components.keys).joinToString()})", n.pos)
+        if (n.type == "AndroidWidget") {
+            val idProp = body.props.firstOrNull { it.name == "id" }
+                ?: fail("AndroidWidget needs a constant non-negative app widget id: id: 123", n.pos)
+            val id = (idProp.value as? Expr.Lit)?.value as? Num
+                ?: fail("AndroidWidget id must be a constant non-negative integer", idProp.pos)
+            if (!id.v.isFinite() || id.v < 0 || id.v > Int.MAX_VALUE || id.v % 1.0 != 0.0) fail("AndroidWidget id must be a constant non-negative integer", idProp.pos)
+            val props = HashMap<String, Ev>()
+            for (p in body.props) {
+                if (p.name != "id" && p.name !in COMMON) fail("AndroidWidget has no property '${p.name}' (${(COMMON + "id").joinToString()})", p.pos)
+                if (p.name in props) fail("'${p.name}' is set twice", p.pos)
+                if (p.name != "id") props[p.name] = prop(p, scope)
+            }
+            since(n.type, n.pos)
+            return WNode.AndroidWidget(id.v.toInt(), props, n.pos)
+        }
 
         val props = HashMap<String, Ev>()
         for (p in body.props) {

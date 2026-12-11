@@ -50,6 +50,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
@@ -89,6 +90,7 @@ import dev.omalauncher.Runtime
 import dev.omalauncher.linux.LinuxState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.material.Slider
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.offset
 import dev.omalauncher.widgets.render.LocalHomeTiles
@@ -121,6 +123,7 @@ fun HomeScreen(
     modifier: Modifier = Modifier,
 ) {
     val engine = runtime.widgets
+    val context = LocalContext.current
     val linuxState = linuxPhase(runtime)
     val arrange = remember { Arrange() }
     val screen =
@@ -428,6 +431,22 @@ fun HomeScreen(
                         Spacer(Modifier.height(6.dp))
                     }
                     EditBar {
+                        if (item is AndroidWidgetItem) {
+                            val canConfigure = remember(item.appWidgetId) {
+                                android.appwidget.AppWidgetManager.getInstance(context).getAppWidgetInfo(item.appWidgetId)?.configure != null
+                            }
+                            if (canConfigure) EditAction(stringResource(R.string.home_widget_configure)) {
+                                state.editing = null
+                                state.onConfigureAndroidWidget(item.appWidgetId)
+                            }
+                            EditAction(stringResource(R.string.home_widget_move_to_owl, item.appWidgetId)) {
+                                engine.transferAndroidWidget(item.appWidgetId)
+                                state.editing = null
+                            }
+                            EditAction(stringResource(R.string.home_widget_scale)) {
+                                state.androidWidgetScaleDialog = item.appWidgetId
+                            }
+                        }
                         val spec = if (item is WidgetItem) item.spec else (item as? Shortcut)?.owl?.let(engine.specs::app)
                         if (spec != null) EditAction(stringResource(R.string.home_edit)) { edit(spec) }
                         if (spec != null && runtime.voice.canTalk) VoiceEditAction { editByVoice(spec) }
@@ -519,6 +538,26 @@ fun HomeScreen(
                     terminals.extraKeysHeight = it.size.height.toFloat()
                 },
         )
+    }
+
+    state.androidWidgetScaleDialog?.let { id ->
+        val initial = runtime.widgets.home.androidWidgetScales[id] ?: 100
+        var scale by remember(id) { mutableIntStateOf(initial) }
+        androidx.compose.ui.window.Dialog(onDismissRequest = { state.androidWidgetScaleDialog = null }) {
+            Column(Modifier.widthIn(min = 260.dp).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                BasicText(stringResource(R.string.home_widget_scale_percent, scale), style = Mono)
+                Slider(scale.toFloat(), { scale = it.toInt() }, valueRange = 50f..200f, steps = 29)
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    EditAction(stringResource(R.string.home_widget_scale_reset)) { scale = 100 }
+                    EditAction(stringResource(R.string.home_widget_scale_done)) {
+                        if (scale == 100) runtime.widgets.home.androidWidgetScales.remove(id) else runtime.widgets.home.androidWidgetScales[id] = scale
+                        runtime.widgets.androidWidgets.setScale(id, scale)
+                        runtime.widgets.home.changed()
+                        state.androidWidgetScaleDialog = null
+                    }
+                }
+            }
+        }
     }
 
     }
@@ -668,12 +707,17 @@ private fun HomeTile(
             )
         }
         is AndroidWidgetItem -> {
+            val widgetView = remember(item.appWidgetId) { engine.androidWidgets.acquireHome(item.appWidgetId) }
+            DisposableEffect(item.appWidgetId, widgetView) {
+                onDispose { engine.androidWidgets.releaseHome(item.appWidgetId, widgetView) }
+            }
             AndroidView(
-                factory = { engine.androidWidgets.view(item.appWidgetId) },
+                factory = { widgetView ?: android.widget.FrameLayout(it) },
                 modifier = tile.fillMaxSize().onSizeChanged { size ->
                     engine.androidWidgets.updateSize(item.appWidgetId, (size.width / density.density).toInt(), (size.height / density.density).toInt())
                 },
             )
+            SideEffect { engine.androidWidgets.setScale(item.appWidgetId, engine.home.androidWidgetScales[item.appWidgetId] ?: 100) }
         }
         is Shortcut ->
             ShortcutTile(

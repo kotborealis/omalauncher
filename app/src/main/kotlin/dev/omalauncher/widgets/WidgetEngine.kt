@@ -487,6 +487,12 @@ class WidgetEngine(
 
     fun itemsOn(page: Int): List<HomeItem> = itemsByPage[page].orEmpty()
 
+    fun transferAndroidWidget(appWidgetId: Int) {
+        androidWidgets.setOnHome(appWidgetId, false)
+        layout.remove("android-widget:$appWidgetId")
+        home.changed()
+    }
+
     fun itemsByPageOn(screen: Screen): Map<Int, List<HomeItem>> {
         if (screen == layout.screen) return itemsByPage
         layout.pageStamp
@@ -1156,10 +1162,11 @@ class WidgetEngine(
             holds more widgets to learn from or move up to use. Scripts and hooks can set a running widget's state or
             refresh it with `owl-send <file> set <state> <value>` and `owl-send <file> refresh`.
 
-            To add a real Android app widget as its own home-screen tile, long-press empty home space,
-            choose “Add Android widget”, then select and configure the provider. The widget appears as a
-            standalone resizable tile; Android widgets cannot be embedded inside an OWL file. Remove its
-            tile through the launcher's normal home-tile removal action.
+            To add a real Android app widget, long-press empty home space and choose “Add Android widget”,
+            then select and configure the provider. To use it in OWL, open the tile's menu and choose
+            “Use in OWL”; this removes the tile from home but keeps its binding. Reference its appWidgetId
+            with `AndroidWidget { id: N }`. For a carousel, put widgets in `Row { scroll: true; ... }`
+            and set each one's `width` and `height`. See widgets/docs/android-widgets.md.
 
             ## The launcher's look and home
 
