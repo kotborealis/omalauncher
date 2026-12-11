@@ -109,7 +109,7 @@ object BackupRestore {
             val parts = validatePath(relative, true)
             approvedPath(parts, true)
             if (emittedEntries.add("$relative/")) {
-                tar.putArchiveEntry(TarArchiveEntry("$relative/").apply { isDirectory = true })
+                tar.putArchiveEntry(TarArchiveEntry("$relative/", TarArchiveEntry.LF_DIR))
                 tar.closeArchiveEntry()
             }
             var total = expanded
@@ -123,7 +123,7 @@ object BackupRestore {
             val size = file.length()
             if (!emittedEntries.add(relative)) return expanded
             val total = checkedExpanded(expanded, size)
-            tar.putArchiveEntry(TarArchiveEntry(relative).apply { size = file.length() })
+            tar.putArchiveEntry(TarArchiveEntry(relative).apply { setSize(size) })
             file.inputStream().buffered().use { input -> input.copyTo(tar, BUFFER_SIZE) }
             tar.closeArchiveEntry()
             return total

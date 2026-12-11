@@ -133,8 +133,8 @@ class BackupRestoreTest {
                 tar.setLongFileMode(TarArchiveOutputStream.LONGFILE_POSIX)
                 for (e in entries) {
                     val entry = when (e) {
-                        is Dir -> TarArchiveEntry(e.path).apply { isDirectory = true }
-                        is FileEntry -> TarArchiveEntry(e.path).apply { size = e.size }
+                        is Dir -> TarArchiveEntry(e.path, TarArchiveEntry.LF_DIR)
+                        is FileEntry -> TarArchiveEntry(e.path).apply { setSize(e.size) }
                         is Link -> TarArchiveEntry(e.path, TarArchiveEntry.LF_SYMLINK).apply { linkName = e.target }
                         is Special -> TarArchiveEntry(e.path, TarArchiveEntry.LF_FIFO)
                     }
