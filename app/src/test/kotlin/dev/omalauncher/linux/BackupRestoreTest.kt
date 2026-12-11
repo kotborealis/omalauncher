@@ -4,9 +4,9 @@ import org.apache.commons.compress.archivers.tar.TarArchiveEntry
 import org.apache.commons.compress.archivers.tar.TarArchiveOutputStream
 import org.junit.Assert.*
 import org.junit.Test
-import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
+import java.nio.file.Files
 import java.util.zip.GZIPOutputStream
 import java.util.zip.GZIPInputStream
 import org.apache.commons.compress.archivers.tar.TarArchiveInputStream
@@ -60,7 +60,7 @@ class BackupRestoreTest {
     }
 
     @Test fun createsFixtureCompatibleGzipTarWithSafeLinks() {
-        val source = File.createTempDir("backup-source")
+        val source = Files.createTempDirectory("backup-source").toFile()
         val output = File.createTempFile("backup-created", ".tar.gz")
         try {
             val cache = File(source, ".cache/opencode/node_modules/.bin")
@@ -90,7 +90,7 @@ class BackupRestoreTest {
     }
 
     @Test fun appliesFilesAndContainedLinksToMappedBindDestination() {
-        val temp = File.createTempDir("restore-test")
+        val temp = Files.createTempDirectory("restore-test").toFile()
         try {
             val stage = File(temp, "stage").apply { mkdirs() }
             val bind = File(temp, "style-bind").apply { mkdirs() }
