@@ -66,7 +66,11 @@ jobs:
       - name: Test the C with sanitizers
         run: scripts/sanitize-c.sh
 
-      # Builds without proot (scripts/fetch-proot.sh), which is enough to compile wlbridge and run lint.
+      - name: Fetch proot
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq libarchive-tools
+          scripts/fetch-proot.sh
+
       # The play build adds Play's in-app updates and their dependencies; linting it too catches what they break.
       - name: Build and lint
         run: |
