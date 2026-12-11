@@ -20,6 +20,26 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Configure stable APK signing
+        if: github.repository == 'kotborealis/omalauncher' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        env:
+          APK_KEYSTORE_BASE64: ${{ secrets.APK_KEYSTORE_BASE64 }}
+          APK_KEYSTORE_PASSWORD: ${{ secrets.APK_KEYSTORE_PASSWORD }}
+          APK_KEY_ALIAS: ${{ secrets.APK_KEY_ALIAS }}
+          APK_KEY_PASSWORD: ${{ secrets.APK_KEY_PASSWORD }}
+        run: |
+          test -n "$APK_KEYSTORE_BASE64" && test -n "$APK_KEYSTORE_PASSWORD" && test -n "$APK_KEY_ALIAS" && test -n "$APK_KEY_PASSWORD" || {
+            echo "Configure APK_KEYSTORE_BASE64, APK_KEYSTORE_PASSWORD, APK_KEY_ALIAS, and APK_KEY_PASSWORD."
+            exit 1
+          }
+          printf '%s' "$APK_KEYSTORE_BASE64" | base64 --decode > ci-signing-key.jks
+          cat > keystore.properties <<EOF
+          storeFile=ci-signing-key.jks
+          storePassword=$APK_KEYSTORE_PASSWORD
+          keyAlias=$APK_KEY_ALIAS
+          keyPassword=$APK_KEY_PASSWORD
+          EOF
+
       - uses: actions/setup-java@v6
         with:
           distribution: temurin

@@ -80,6 +80,7 @@ android {
         // en-XA and ar-XB: text that stays plain English or left-to-right there isn't in res/ yet.
         debug {
             isPseudoLocalesEnabled = true
+            signingConfig = signingConfigs.getByName(if (uploadKey != null) "release" else "debug")
         }
         release {
             isMinifyEnabled = true
