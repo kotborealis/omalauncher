@@ -118,6 +118,7 @@ sources and states it reads (`load`, `cpu`) declared there.
 | docs/home.md | home's layout.toml, and reaching a running widget from scripts with `owl-send` |
 | docs/sharing.md | the widget store, and sharing a file as a link or QR code |
 | docs/versions.md | what each owl version added |
+| docs/android-widgets.md | embedding bound Android widgets in OWL and building a horizontal carousel |
 
 ## Mistakes to avoid
 

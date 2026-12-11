@@ -54,7 +54,7 @@ class HomeFileTest {
     }
 
     @Test fun clampsAndroidWidgetScales() {
-        val decoded = HomeFile.decode(Toml.parse("""androidWidgetScales = { "431" = 999 }"""), 6)
+        val decoded = HomeFile.decode(Toml.parse("androidWidgetScales = { 431 = 999 }"), 6)
         assertEquals(mapOf(431 to 200), decoded.layout.androidWidgetScales)
     }
 
