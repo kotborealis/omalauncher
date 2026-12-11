@@ -107,4 +107,6 @@
     <string name="home_widget_scale_reset">بازنشانی</string>
     <string name="home_widget_scale_done">انجام شد</string>
     <string name="home_widget_move_to_owl">انتقال به OWL (شناسهٔ %1$d)</string>
+    <string name="home_widget_scale_down">−۱۰٪</string>
+    <string name="home_widget_scale_up">+۱۰٪</string>
 </resources>

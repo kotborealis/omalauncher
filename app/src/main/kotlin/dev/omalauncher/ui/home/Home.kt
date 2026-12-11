@@ -90,7 +90,7 @@ import dev.omalauncher.Runtime
 import dev.omalauncher.linux.LinuxState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.text.BasicText
-import androidx.compose.material.Slider
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.offset
 import dev.omalauncher.widgets.render.LocalHomeTiles
@@ -546,7 +546,10 @@ fun HomeScreen(
         androidx.compose.ui.window.Dialog(onDismissRequest = { state.androidWidgetScaleDialog = null }) {
             Column(Modifier.widthIn(min = 260.dp).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 BasicText(stringResource(R.string.home_widget_scale_percent, scale), style = Mono)
-                Slider(scale.toFloat(), { scale = it.toInt() }, valueRange = 50f..200f, steps = 29)
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    EditAction(stringResource(R.string.home_widget_scale_down)) { scale = (scale - 10).coerceAtLeast(50) }
+                    EditAction(stringResource(R.string.home_widget_scale_up)) { scale = (scale + 10).coerceAtMost(200) }
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     EditAction(stringResource(R.string.home_widget_scale_reset)) { scale = 100 }
                     EditAction(stringResource(R.string.home_widget_scale_done)) {
