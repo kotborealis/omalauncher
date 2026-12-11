@@ -12,6 +12,12 @@ internal class DrawOp(
     val group: Boolean = false,
 )
 
+internal val COMMON =
+    setOf(
+        "width", "height", "size", "fill", "weight", "padding", "background", "border", "borderColor",
+        "radius", "opacity", "rotation", "scale", "offset", "clip", "visible", "frost", "repeats", "drag", "ripple",
+    )
+
 internal val KINDS: Map<String, Kind> =
     mapOf(
         "Column" to Kind(setOf("gap", "align", "justify", "scroll", "lazy", "reverse"), Children.UI),
@@ -34,12 +40,6 @@ internal val KINDS: Map<String, Kind> =
         "Input" to Kind(setOf("text", "placeholder", "color", "fontSize", "font", "clear", "focus", "underline", "password", "lines"), Children.NONE),
         "Popup" to Kind(setOf("position", "gap", "align"), Children.UI),
         "AndroidWidget" to Kind(setOf("id") + COMMON, Children.NONE),
-    )
-
-internal val COMMON =
-    setOf(
-        "width", "height", "size", "fill", "weight", "padding", "background", "border", "borderColor",
-        "radius", "opacity", "rotation", "scale", "offset", "clip", "visible", "frost", "repeats", "drag", "ripple",
     )
 
 internal val ANIMATABLE = setOf("opacity", "rotation", "scale", "offset", "value", "color", "background")
