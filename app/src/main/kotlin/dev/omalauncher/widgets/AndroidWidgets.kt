@@ -32,6 +32,10 @@ internal fun allowedResizeDimensions(resizeMode: Int): Pair<Boolean, Boolean> =
     ((resizeMode and AppWidgetProviderInfo.RESIZE_HORIZONTAL) != 0) to
         ((resizeMode and AppWidgetProviderInfo.RESIZE_VERTICAL) != 0)
 
+internal fun hasOptionalInitialWidgetConfiguration(widgetFeatures: Int): Boolean =
+    widgetFeatures and AppWidgetProviderInfo.WIDGET_FEATURE_CONFIGURATION_OPTIONAL != 0 &&
+        widgetFeatures and AppWidgetProviderInfo.WIDGET_FEATURE_RECONFIGURABLE != 0
+
 internal fun shouldSaveConfiguredWidget(
     resultCode: Int,
     providerPackage: String?,

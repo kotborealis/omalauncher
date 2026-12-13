@@ -56,6 +56,7 @@ import dev.omalauncher.widgets.market.Share
 import dev.omalauncher.storage.LauncherData
 import dev.omalauncher.system.AppLanguage
 import dev.omalauncher.widgets.Screen
+import dev.omalauncher.widgets.hasOptionalInitialWidgetConfiguration
 import dev.omalauncher.widgets.shouldSaveConfiguredWidget
 
 class MainActivity : ComponentActivity() {
@@ -364,7 +365,7 @@ class MainActivity : ComponentActivity() {
             pendingAndroidWidgetId = null
             showAndroidWidgetDiagnostic(id, pendingAndroidWidgetBindResult, null, null, false, false)
             clearPendingAndroidWidgetSetup()
-        } else if (info.configure == null) {
+        } else if (info.configure == null || hasOptionalInitialWidgetConfiguration(info.widgetFeatures)) {
             val saved = saveAndroidWidget(id)
             pendingAndroidWidgetId = null
             showAndroidWidgetDiagnostic(id, pendingAndroidWidgetBindResult, null, info.provider, true, saved, widgetFeatures = info.widgetFeatures)
