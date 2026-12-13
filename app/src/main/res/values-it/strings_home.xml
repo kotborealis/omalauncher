@@ -78,6 +78,13 @@
     <string name="android_widget_diagnostic_title">diagnostica configurazione widget</string>
     <string name="android_widget_diagnostic_copy">copia rapporto</string>
     <string name="android_widget_diagnostic_report">provider selezionato: %1$s\nid widget: %2$s\ncodice risultato attività di associazione: %3$s\ncodice risultato attività di configurazione: %4$s\nprovider indicato da android: %5$s\nsalvataggio tentato: %6$s\nriquadro aggiunto: %7$s</string>
-    <string name="android_widget_diagnostic_details">modalità di ridimensionamento del provider (0=nessuna, 1=orizzontale, 2=verticale, 3=entrambe): %1$s\npagina richiesta: %2$s</string>
+    <string name="android_widget_diagnostic_details">percorso avvio configurazione: %1$s
+Intent risultato nullo: %2$s
+azione: %3$s
+nomi chiavi extra: %4$s
+id restituito corrispondente: %5$s
+widgetFeatures provider: %6$s
+modalità ridimensionamento: %7$s
+pagina richiesta: %8$s</string>
     <string name="android_widget_diagnostic_screen">schermata richiesta: %1$s</string>
 </resources>

@@ -69,7 +69,7 @@ jobs:
           } > keystore.properties
 
       - name: Run widget layout unit tests
-        run: ./gradlew :app:testFossDebugUnitTest --tests 'dev.omalauncher.widgets.HomeFileTest'
+        run: ./gradlew :app:testFossDebugUnitTest --tests 'dev.omalauncher.widgets.HomeFileTest' --tests 'dev.omalauncher.widgets.AndroidWidgetRemovalTest'
 
       - name: Assemble Foss debug APK
         run: ./gradlew :app:assembleFossDebug

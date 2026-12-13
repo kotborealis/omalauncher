@@ -6,8 +6,8 @@ import org.junit.Test
 
 class AndroidWidgetRemovalTest {
     @Test
-    fun savesCanceledSamsungHealthConfigurationOnlyWhileBindingMatches() {
-        assertEquals(true, shouldSaveConfiguredWidget(Activity.RESULT_CANCELED, "com.sec.android.app.shealth", "com.sec.android.app.shealth"))
+    fun canceledConfigurationNeverSaves() {
+        assertEquals(false, shouldSaveConfiguredWidget(Activity.RESULT_CANCELED, "com.sec.android.app.shealth", "com.sec.android.app.shealth"))
         assertEquals(false, shouldSaveConfiguredWidget(Activity.RESULT_CANCELED, "com.sec.android.app.shealth", "example.other"))
         assertEquals(false, shouldSaveConfiguredWidget(Activity.RESULT_CANCELED, "example.provider", "example.provider"))
         assertEquals(true, shouldSaveConfiguredWidget(Activity.RESULT_OK, "example.provider", "example.provider"))

@@ -36,11 +36,7 @@ internal fun shouldSaveConfiguredWidget(
     resultCode: Int,
     providerPackage: String?,
     actualProviderPackage: String?,
-): Boolean =
-    resultCode == Activity.RESULT_OK ||
-        (resultCode == Activity.RESULT_CANCELED &&
-            providerPackage == "com.sec.android.app.shealth" &&
-            actualProviderPackage == providerPackage)
+): Boolean = resultCode == Activity.RESULT_OK
 
 internal fun providerCellSize(
     columns: Int,
@@ -106,6 +102,9 @@ class AndroidWidgets(
     private val appContext = context.applicationContext
     private val host = object : AppWidgetHost(appContext, hostId) {
         fun clearHostedViews() = clearViews()
+    }
+    fun startConfigureActivityForResult(activity: Activity, appWidgetId: Int, requestCode: Int) {
+        host.startAppWidgetConfigureActivityForResult(activity, appWidgetId, 0, requestCode, null)
     }
     private val manager = AppWidgetManager.getInstance(appContext)
     private val legacy = appContext.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)

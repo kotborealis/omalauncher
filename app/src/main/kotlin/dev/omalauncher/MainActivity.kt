@@ -69,6 +69,8 @@ class MainActivity : ComponentActivity() {
     private var pendingAndroidWidgetPage: Int? = null
     private var pendingAndroidWidgetResizeMode: Int? = null
     private var pendingAndroidWidgetScreen: Screen? = null
+    private var configureLaunchPath: String? = null
+    private val configureRequestCode = 502
     private val androidWidgetBinding =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             val id = pendingAndroidWidgetId ?: return@registerForActivityResult
@@ -78,7 +80,7 @@ class MainActivity : ComponentActivity() {
                 val info = AppWidgetManager.getInstance(this).getAppWidgetInfo(id)
                 runtime.widgets.androidWidgets.remove(id)
                 pendingAndroidWidgetId = null
-                showAndroidWidgetDiagnostic(id, result.resultCode, null, info?.provider, false, false)
+                showAndroidWidgetDiagnostic(id, result.resultCode, null, info?.provider, false, false, widgetFeatures = info?.widgetFeatures)
                 clearPendingAndroidWidgetSetup()
                 return@registerForActivityResult
             }
@@ -87,22 +89,21 @@ class MainActivity : ComponentActivity() {
             pendingAndroidWidgetId = selectedId
             finishAndroidWidgetBinding(selectedId)
         }
-    private val androidWidgetConfiguration =
-        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-            val id = pendingAndroidWidgetId ?: return@registerForActivityResult
-            Log.d(ANDROID_WIDGET_TAG, "configure result id=$id result=${result.resultCode}")
-            val info = AppWidgetManager.getInstance(this).getAppWidgetInfo(id)
-            val saveAttempted = shouldSaveConfiguredWidget(
-                result.resultCode,
-                pendingAndroidWidgetProvider?.packageName,
-                info?.provider?.packageName,
-            )
-            val saved = if (saveAttempted) saveAndroidWidget(id) else false
-            if (!saveAttempted) runtime.widgets.androidWidgets.remove(id)
-            pendingAndroidWidgetId = null
-            showAndroidWidgetDiagnostic(id, pendingAndroidWidgetBindResult, result.resultCode, info?.provider, saveAttempted, saved)
-            clearPendingAndroidWidgetSetup()
-        }
+    @Deprecated("Routes AppWidgetHost's legacy result callback")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != configureRequestCode) return
+        val id = pendingAndroidWidgetId ?: return
+        Log.d(ANDROID_WIDGET_TAG, "configure result id=$id result=$resultCode")
+        val info = AppWidgetManager.getInstance(this).getAppWidgetInfo(id)
+        val widgetFeatures = info?.widgetFeatures
+        val saveAttempted = shouldSaveConfiguredWidget(resultCode, pendingAndroidWidgetProvider?.packageName, info?.provider?.packageName)
+        val saved = if (saveAttempted) saveAndroidWidget(id) else false
+        if (!saveAttempted) runtime.widgets.androidWidgets.remove(id)
+        pendingAndroidWidgetId = null
+        showAndroidWidgetDiagnostic(id, pendingAndroidWidgetBindResult, resultCode, info?.provider, saveAttempted, saved, data, widgetFeatures)
+        clearPendingAndroidWidgetSetup()
+    }
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(newBase)
@@ -348,12 +349,14 @@ class MainActivity : ComponentActivity() {
             Log.w(ANDROID_WIDGET_TAG, "binding failed provider=${provider.flattenToShortString()} id=$id", it)
             runtime.widgets.androidWidgets.remove(id)
             pendingAndroidWidgetId = null
-            showAndroidWidgetDiagnostic(id, pendingAndroidWidgetBindResult, null, manager.getAppWidgetInfo(id)?.provider, false, false)
+            val info = manager.getAppWidgetInfo(id)
+            showAndroidWidgetDiagnostic(id, pendingAndroidWidgetBindResult, null, info?.provider, false, false, widgetFeatures = info?.widgetFeatures)
             clearPendingAndroidWidgetSetup()
         }
     }
 
     private fun finishAndroidWidgetBinding(id: Int) {
+        configureLaunchPath = null
         val info = AppWidgetManager.getInstance(this).getAppWidgetInfo(id)
         Log.d(ANDROID_WIDGET_TAG, "bound id=$id provider=${info?.provider?.flattenToShortString()} configure=${info?.configure}")
         if (info == null) {
@@ -364,14 +367,11 @@ class MainActivity : ComponentActivity() {
         } else if (info.configure == null) {
             val saved = saveAndroidWidget(id)
             pendingAndroidWidgetId = null
-            showAndroidWidgetDiagnostic(id, pendingAndroidWidgetBindResult, null, info.provider, true, saved)
+            showAndroidWidgetDiagnostic(id, pendingAndroidWidgetBindResult, null, info.provider, true, saved, widgetFeatures = info.widgetFeatures)
             clearPendingAndroidWidgetSetup()
         } else {
-            androidWidgetConfiguration.launch(
-                Intent(AppWidgetManager.ACTION_APPWIDGET_CONFIGURE)
-                    .setComponent(info.configure)
-                    .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id),
-            )
+            configureLaunchPath = "host.startAppWidgetConfigureActivityForResult"
+            runtime.widgets.androidWidgets.startConfigureActivityForResult(this, id, configureRequestCode)
         }
     }
 
@@ -389,6 +389,7 @@ class MainActivity : ComponentActivity() {
 
     private fun clearPendingAndroidWidgetSetup() {
         pendingAndroidWidgetProvider = null
+        configureLaunchPath = null
         pendingAndroidWidgetBindResult = null
         pendingAndroidWidgetPage = null
         pendingAndroidWidgetResizeMode = null
@@ -402,6 +403,8 @@ class MainActivity : ComponentActivity() {
         actualProvider: ComponentName?,
         saveAttempted: Boolean,
         saved: Boolean,
+        resultIntent: Intent? = null,
+        widgetFeatures: Int? = null,
     ) {
         val report = getString(
             R.string.android_widget_diagnostic_report,
@@ -415,6 +418,16 @@ class MainActivity : ComponentActivity() {
         )
         val details = getString(
             R.string.android_widget_diagnostic_details,
+            configureLaunchPath ?: "—",
+            (resultIntent == null).toString(),
+            resultIntent?.action ?: "—",
+            resultIntent?.extras?.keySet()?.sorted()?.joinToString(",") ?: "—",
+            when {
+                resultIntent == null -> "—"
+                !resultIntent.hasExtra(AppWidgetManager.EXTRA_APPWIDGET_ID) -> "—"
+                else -> (resultIntent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, Int.MIN_VALUE) == id).toString()
+            },
+            widgetFeatures?.toString() ?: "—",
             pendingAndroidWidgetResizeMode?.toString() ?: "—",
             pendingAndroidWidgetPage?.toString() ?: "—",
         )
