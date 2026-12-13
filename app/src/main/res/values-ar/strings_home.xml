@@ -121,4 +121,5 @@ widgetFeatures للمزوّد: %6$s
 وضع تغيير الحجم: %7$s
 الصفحة المطلوبة: %8$s</string>
     <string name="android_widget_diagnostic_screen">الشاشة المطلوبة: %1$s</string>
+    <string name="home_configure">تهيئة</string>
 </resources>

@@ -106,4 +106,5 @@
     <string name="android_widget_diagnostic_report">selected provider: %1$s\nwidget id: %2$s\nbind activity result code: %3$s\nconfiguration activity result code: %4$s\nprovider reported by android: %5$s\nsave attempted: %6$s\ntile added: %7$s</string>
     <string name="android_widget_diagnostic_details">configure launch path: %1$s\nresult Intent null: %2$s\naction: %3$s\nextra keys: %4$s\nreturned widget id matches pending: %5$s\nprovider widgetFeatures: %6$s\nprovider resize mode (0=none, 1=horizontal, 2=vertical, 3=both): %7$s\nrequested page: %8$s</string>
     <string name="android_widget_diagnostic_screen">requested screen: %1$s</string>
+    <string name="home_configure">configure</string>
 </resources>

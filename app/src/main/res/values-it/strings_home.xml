@@ -87,4 +87,5 @@ widgetFeatures provider: %6$s
 modalità ridimensionamento: %7$s
 pagina richiesta: %8$s</string>
     <string name="android_widget_diagnostic_screen">schermata richiesta: %1$s</string>
+    <string name="home_configure">configura</string>
 </resources>

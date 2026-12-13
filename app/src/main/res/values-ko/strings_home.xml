@@ -111,4 +111,5 @@ extra 키 이름: %4$s
 크기 조정 모드: %7$s
 요청 페이지: %8$s</string>
     <string name="android_widget_diagnostic_screen">요청한 화면: %1$s</string>
+    <string name="home_configure">구성</string>
 </resources>

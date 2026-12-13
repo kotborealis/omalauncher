@@ -87,4 +87,5 @@ widgetFeatures du fournisseur : %6$s
 mode de redimensionnement : %7$s
 page demandée : %8$s</string>
     <string name="android_widget_diagnostic_screen">écran demandé : %1$s</string>
+    <string name="home_configure">configurer</string>
 </resources>

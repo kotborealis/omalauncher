@@ -83,4 +83,5 @@ extraキー名: %4$s
 サイズ変更モード: %7$s
 要求ページ: %8$s</string>
     <string name="android_widget_diagnostic_screen">要求された画面: %1$s</string>
+    <string name="home_configure">設定</string>
 </resources>

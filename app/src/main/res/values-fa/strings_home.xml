@@ -113,4 +113,5 @@ widgetFeatures ارائه‌دهنده: %6$s
 حالت تغییر اندازه: %7$s
 صفحهٔ درخواستی: %8$s</string>
     <string name="android_widget_diagnostic_screen">صفحهٔ درخواستی: %1$s</string>
+    <string name="home_configure">پیکربندی</string>
 </resources>

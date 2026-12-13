@@ -84,4 +84,5 @@ widgetFeatures penyedia: %6$s
 mode ubah ukuran: %7$s
 halaman yang diminta: %8$s</string>
     <string name="android_widget_diagnostic_screen">layar yang diminta: %1$s</string>
+    <string name="home_configure">konfigurasi</string>
 </resources>

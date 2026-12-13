@@ -84,4 +84,5 @@ extra 键名：%4$s
 调整大小模式：%7$s
 请求的页面：%8$s</string>
     <string name="android_widget_diagnostic_screen">请求的屏幕：%1$s</string>
+    <string name="home_configure">配置</string>
 </resources>

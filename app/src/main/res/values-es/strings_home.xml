@@ -88,4 +88,5 @@ widgetFeatures del proveedor: %6$s
 modo de cambio de tamaño: %7$s
 página solicitada: %8$s</string>
     <string name="android_widget_diagnostic_screen">pantalla solicitada: %1$s</string>
+    <string name="home_configure">configurar</string>
 </resources>

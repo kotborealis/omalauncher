@@ -31,6 +31,8 @@ class LauncherState {
 
     var onSelectAndroidWidget: (AppWidgetProviderInfo) -> Unit = {}
 
+    var onConfigureAndroidWidget: (Int) -> Unit = {}
+
     fun show(page: SettingsPage = SettingsPage.Settings) = onSettings(page, currentPage)
 
     var sharing by mutableStateOf<dev.omalauncher.widgets.WidgetSpec?>(null)

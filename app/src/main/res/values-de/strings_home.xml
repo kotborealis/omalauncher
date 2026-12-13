@@ -86,4 +86,5 @@ widgetFeatures des Anbieters: %6$s
 Resize-Modus: %7$s
 Angeforderte Seite: %8$s</string>
     <string name="android_widget_diagnostic_screen">angeforderter bildschirm: %1$s</string>
+    <string name="home_configure">konfigurieren</string>
 </resources>

@@ -85,4 +85,5 @@ sağlayıcı widgetFeatures: %6$s
 yeniden boyutlandırma modu: %7$s
 istenen sayfa: %8$s</string>
     <string name="android_widget_diagnostic_screen">istenen ekran: %1$s</string>
+    <string name="home_configure">yapılandır</string>
 </resources>

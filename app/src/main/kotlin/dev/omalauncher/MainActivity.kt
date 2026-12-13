@@ -70,6 +70,7 @@ class MainActivity : ComponentActivity() {
     private var pendingAndroidWidgetPage: Int? = null
     private var pendingAndroidWidgetResizeMode: Int? = null
     private var pendingAndroidWidgetScreen: Screen? = null
+    private var pendingAndroidWidgetReconfigureId: Int? = null
     private var configureLaunchPath: String? = null
     private val configureRequestCode = 502
     private val androidWidgetBinding =
@@ -94,6 +95,12 @@ class MainActivity : ComponentActivity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode != configureRequestCode) return
+        val reconfigureId = pendingAndroidWidgetReconfigureId
+        if (reconfigureId != null) {
+            Log.d(ANDROID_WIDGET_TAG, "reconfigure result id=$reconfigureId result=$resultCode")
+            pendingAndroidWidgetReconfigureId = null
+            return
+        }
         val id = pendingAndroidWidgetId ?: return
         Log.d(ANDROID_WIDGET_TAG, "configure result id=$id result=$resultCode")
         val info = AppWidgetManager.getInstance(this).getAppWidgetInfo(id)
@@ -139,6 +146,7 @@ class MainActivity : ComponentActivity() {
             showAndroidWidgetPicker()
         }
         state.onSelectAndroidWidget = ::bindAndroidWidget
+        state.onConfigureAndroidWidget = ::configureAndroidWidget
         setContent {
             KeyIndicated { LauncherDirection { LauncherRoot(runtime, state) } }
             SystemBarsEffect(this@MainActivity)
@@ -354,6 +362,19 @@ class MainActivity : ComponentActivity() {
             showAndroidWidgetDiagnostic(id, pendingAndroidWidgetBindResult, null, info?.provider, false, false, widgetFeatures = info?.widgetFeatures)
             clearPendingAndroidWidgetSetup()
         }
+    }
+
+    private fun configureAndroidWidget(id: Int) {
+        val info = AppWidgetManager.getInstance(this).getAppWidgetInfo(id) ?: return
+        if (info.configure == null) return
+        pendingAndroidWidgetReconfigureId = id
+        configureLaunchPath = "host.startAppWidgetConfigureActivityForResult"
+        runCatching { runtime.widgets.androidWidgets.startConfigureActivityForResult(this, id, configureRequestCode) }
+            .onFailure {
+                pendingAndroidWidgetReconfigureId = null
+                configureLaunchPath = null
+                Log.w(ANDROID_WIDGET_TAG, "reconfigure failed id=$id", it)
+            }
     }
 
     private fun finishAndroidWidgetBinding(id: Int) {

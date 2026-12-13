@@ -440,6 +440,12 @@ fun HomeScreen(
                                 state.sharing = spec
                             }
                         }
+                        if (item is AndroidWidgetItem && engine.androidWidgets.providerInfo(item.appWidgetId)?.configure != null) {
+                            EditAction(stringResource(R.string.home_configure)) {
+                                state.editing = null
+                                state.onConfigureAndroidWidget(item.appWidgetId)
+                            }
+                        }
                         EditAction(stringResource(R.string.home_remove), Palette.red) { remove(item) }
                     }
                 } }

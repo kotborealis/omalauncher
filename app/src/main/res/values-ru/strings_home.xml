@@ -89,4 +89,5 @@ widgetFeatures провайдера: %6$s
 режим изменения размера: %7$s
 запрошенная страница: %8$s</string>
     <string name="android_widget_diagnostic_screen">запрошенный экран: %1$s</string>
+    <string name="home_configure">настроить</string>
 </resources>
