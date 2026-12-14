@@ -47,6 +47,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 internal data class WidgetPickerEntry(
+    val packageName: String,
     val info: AppWidgetProviderInfo,
     val title: String,
     val appName: String,
@@ -56,11 +57,11 @@ internal data class WidgetPickerEntry(
 )
 
 internal fun groupWidgetPickerEntries(entries: List<WidgetPickerEntry>): List<Pair<String, List<WidgetPickerEntry>>> {
-    val appNames = entries.groupBy { it.info.provider.packageName }
+    val appNames = entries.groupBy { it.packageName }
         .mapValues { (_, widgets) -> widgets.first().appName }
-    return entries.groupBy { it.info.provider.packageName }.entries
+    return entries.groupBy { it.packageName }.entries
         .sortedWith(compareBy<Map.Entry<String, List<WidgetPickerEntry>>>(
-            { appNames[it.key].orEmpty().lowercase() },
+            { appNames[it.key].orEmpty().trim().lowercase() },
             { it.key.lowercase() },
             { it.key },
         ))
@@ -90,7 +91,7 @@ internal fun AndroidWidgetPicker(
                     val app = context.packageManager.getApplicationInfo(info.provider.packageName, 0)
                     val cells = pickerCellSize(info, Build.VERSION.SDK_INT)
                     WidgetPickerEntry(
-                        info, info.loadLabel(context.packageManager).toString(),
+                        info.provider.packageName, info, info.loadLabel(context.packageManager).toString(),
                         context.packageManager.getApplicationLabel(app).toString(),
                         pickerDescription(info, Build.VERSION.SDK_INT, context)?.toString(),
                         cells?.first ?: info.minWidth, cells?.second ?: info.minHeight,

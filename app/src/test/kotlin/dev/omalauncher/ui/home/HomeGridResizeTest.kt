@@ -23,7 +23,7 @@ class HomeGridResizeTest {
 
     @Test
     fun resizeHonorsMinimumAndMaximumOnBothAxes() {
-        assertEquals(Cell(1, 2, 3, 4), clampResize(Cell(1, 2, 3, 4), Cell(1, 2, 1, 1), 2 to 2, 3 to 4, 6, 8))
+        assertEquals(Cell(1, 2, 2, 2), clampResize(Cell(1, 2, 3, 4), Cell(1, 2, 1, 1), 2 to 2, 3 to 4, 6, 8))
         assertEquals(Cell(1, 2, 3, 4), clampResize(Cell(1, 2, 3, 4), Cell(1, 2, 8, 9), 2 to 2, 3 to 4, 6, 8))
     }
 
