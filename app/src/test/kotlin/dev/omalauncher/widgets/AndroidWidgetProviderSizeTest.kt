@@ -38,15 +38,22 @@ class AndroidWidgetProviderSizeTest {
         assertTrue(actual.fits)
     }
 
+    @Test fun oversizedProviderDimensionsAreBoundedByGridCapacity() {
+        val actual = size(minW = 1800, minH = 1040, targetW = 16, targetH = 13)
+        assertEquals(5 to 5, actual.target)
+        assertEquals(5 to 5, actual.maximum)
+        assertTrue(actual.fits)
+    }
+
     @Test fun missingOrWrongScreenGeometryIsNotReady() {
         assertFalse(size(null).geometryReady)
         assertFalse(size(screen = Screen.COVER).geometryReady)
     }
 
-    @Test fun impossibleMinimumPreserved() {
+    @Test fun oversizedMinimumIsBoundedToAvailableColumnsAndRows() {
         val actual = size(minW = 900, minH = 500)
-        assertEquals(10 to 7, actual.minimum)
-        assertFalse(actual.fits)
+        assertEquals(5 to 5, actual.minimum)
+        assertTrue(actual.fits)
     }
 
     @Test fun minimumAtPhysicalGridBoundaryFits() {
@@ -56,18 +63,18 @@ class AndroidWidgetProviderSizeTest {
         assertTrue(actual.fits)
     }
 
-    @Test fun tooTallMinimumFailsEvenWhenGridHasManyRows() {
+    @Test fun tallProviderMinimumIsBoundedToViewport() {
         val tallGrid = geometry.copy(rows = 20, availableHeightPx = 300)
         val actual = size(g = tallGrid, minH = 350)
         assertTrue(actual.minimum.second <= tallGrid.rows)
-        assertFalse(actual.fits)
+        assertTrue(actual.fits)
     }
 
-    @Test fun turnedTooWideMinimumFailsAgainstPhysicalViewport() {
+    @Test fun turnedProviderMinimumIsBoundedToGridAxes() {
         val narrowViewport = geometry.copy(availableWidthPx = 180, columns = 20, rows = 20, turned = true)
         val actual = size(g = narrowViewport, turned = true, minW = 200)
         assertTrue(actual.minimum.second <= narrowViewport.rows)
-        assertFalse(actual.fits)
+        assertTrue(actual.fits)
     }
 
     @Test fun absentMaximumUsesGridCapacity() {

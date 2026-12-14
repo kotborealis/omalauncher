@@ -69,23 +69,25 @@ internal fun providerCellSize(
     val minWidth = if (minResizeWidthPx > 0) minResizeWidthPx else minWidthPx
     val minHeight = if (minResizeHeightPx > 0) minResizeHeightPx else minHeightPx
     val rawMin = physical(widthCells(minWidth), heightCells(minHeight))
-    val physicalMinFits = minWidthPx.coerceAtLeast(0) <= g.availableWidthPx && minHeightPx.coerceAtLeast(0) <= g.availableHeightPx
     val columns = g.columns
     val rows = g.rows
     val physicalCapacity = if (turned) rows to columns else columns to rows
     val targetWidth = targetCellWidth?.takeIf { it in 1..physicalCapacity.first } ?: widthCells(minWidthPx)
     val targetHeight = targetCellHeight?.takeIf { it in 1..physicalCapacity.second } ?: heightCells(minHeightPx)
-    val maximum =
+    val target = physical(targetWidth, targetHeight).let { it.first.coerceIn(1, columns) to it.second.coerceIn(1, rows) }
+    val minimum = rawMin.first.coerceAtMost(target.first) to rawMin.second.coerceAtMost(target.second)
+    val rawMaximum =
         physical(
             if (maxResizeWidthPx > 0) widthCells(maxResizeWidthPx) else physicalCapacity.first,
             if (maxResizeHeightPx > 0) heightCells(maxResizeHeightPx) else physicalCapacity.second,
-        ).let { it.first.coerceAtLeast(rawMin.first) to it.second.coerceAtLeast(rawMin.second) }
-    val target =
-        physical(targetWidth, targetHeight)
-            .let { it.first.coerceIn(1, maximum.first) to it.second.coerceIn(1, maximum.second) }
-    val minimum = rawMin.first.coerceAtMost(target.first) to rawMin.second.coerceAtMost(target.second)
-    val fits = physicalMinFits && target.first <= columns && target.second <= rows
-    return AndroidWidgetCellSize(minimum, target, maximum, resizeMode, true, fits)
+        )
+    val maximum = rawMaximum.let {
+        it.first.coerceIn(minimum.first, columns) to it.second.coerceIn(minimum.second, rows)
+    }
+    val boundedTarget = target.let {
+        it.first.coerceIn(minimum.first, maximum.first) to it.second.coerceIn(minimum.second, maximum.second)
+    }
+    return AndroidWidgetCellSize(minimum, boundedTarget, maximum, resizeMode, true, true)
 }
 
 internal fun appWidgetIdsToDelete(
