@@ -204,15 +204,15 @@ internal fun edgesAt(
     grab: Int,
     sideGrab: Int,
 ): Edges {
+    val inY = p.y > rect.top - grab && p.y < rect.bottom + grab
+    val inX = p.x > rect.left - grab && p.x < rect.right + grab
     val gx = minOf(sideGrab, rect.width / 3)
     val gy = minOf(grab, rect.height / 3)
-    val horizontalHandle = p.y > rect.top + gy && p.y < rect.bottom - gy
-    val verticalHandle = p.x > rect.left + gx && p.x < rect.right - gx
     return Edges(
-        left = horizontalHandle && p.x > rect.left - grab && p.x < rect.left + gx,
-        top = verticalHandle && p.y > rect.top - grab && p.y < rect.top + gy,
-        right = horizontalHandle && p.x <= rect.right + grab && p.x > rect.right - gx,
-        bottom = verticalHandle && p.y < rect.bottom + grab && p.y > rect.bottom - gy,
+        left = inY && p.x > rect.left - grab && p.x < rect.left + gx,
+        top = inX && p.y > rect.top - grab && p.y < rect.top + gy,
+        right = inY && p.x <= rect.right + grab && p.x > rect.right - gx,
+        bottom = inX && p.y < rect.bottom + grab && p.y > rect.bottom - gy,
     )
 }
 
