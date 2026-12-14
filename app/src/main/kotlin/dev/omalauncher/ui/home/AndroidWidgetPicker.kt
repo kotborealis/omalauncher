@@ -2,6 +2,7 @@ package dev.omalauncher.ui.home
 
 import android.appwidget.AppWidgetProviderInfo
 import android.os.Build
+import android.annotation.SuppressLint
 import androidx.core.graphics.drawable.toBitmap
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -68,6 +69,7 @@ internal fun groupWidgetPickerEntries(entries: List<WidgetPickerEntry>): List<Pa
         .map { it.key to it.value }
 }
 
+@SuppressLint("NewApi")
 internal fun pickerDescription(info: AppWidgetProviderInfo, api: Int, context: android.content.Context): CharSequence? =
     if (api >= Build.VERSION_CODES.S) runCatching { info.loadDescription(context) }.getOrNull()?.takeIf { it.isNotBlank() } else null
 
