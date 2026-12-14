@@ -2,18 +2,13 @@ package dev.omalauncher.ui.home
 
 import android.appwidget.AppWidgetProviderInfo
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AndroidWidgetPickerMetadataTest {
     @Test
-    fun usesTargetCellsOnlyWhenAvailable() {
-        val info = AppWidgetProviderInfo().apply { targetCellWidth = 3; targetCellHeight = 2 }
-        assertEquals(3 to 2, pickerCellSize(info, 31))
-        assertNull(pickerCellSize(info, 30))
-        info.targetCellWidth = 0
-        assertNull(pickerCellSize(info, 31))
+    fun labelsAllProviderSizesInGridCells() {
+        assertEquals("3×2", pickerSizeLabel(3 to 2))
     }
 
     @Test
@@ -32,6 +27,6 @@ class AndroidWidgetPickerMetadataTest {
     private fun entry(packageName: String, appName: String) = WidgetPickerEntry(
         packageName,
         AppWidgetProviderInfo(),
-        "Widget", appName, null, 2, 1,
+        "Widget", appName, null, 2 to 1,
     )
 }

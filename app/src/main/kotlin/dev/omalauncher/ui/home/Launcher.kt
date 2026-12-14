@@ -292,6 +292,9 @@ private fun DesktopScreen(
     state.androidWidgetProviders?.let { providers ->
         AndroidWidgetPicker(
             providers = providers,
+            androidWidgets = runtime.widgets.androidWidgets,
+            screen = runtime.widgets.layout.screen,
+            geometry = runtime.widgets.layout.geometry,
             onSelect = { provider ->
                 state.androidWidgetProviders = null
                 state.onSelectAndroidWidget(provider)

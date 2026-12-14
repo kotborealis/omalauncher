@@ -75,18 +75,6 @@
     <string name="home_news_seconds">sec</string>
     <string name="home_clear_text">effacer</string>
     <string name="home_add_android_widget">ajouter un widget Android</string>
-    <string name="android_widget_diagnostic_title">diagnostic de configuration du widget</string>
-    <string name="android_widget_diagnostic_copy">copier le rapport</string>
-    <string name="android_widget_diagnostic_report">fournisseur sélectionné : %1$s\nid du widget : %2$s\ncode de résultat de l’activité de liaison : %3$s\ncode de résultat de l’activité de configuration : %4$s\nfournisseur indiqué par android : %5$s\nenregistrement tenté : %6$s\ntuile ajoutée : %7$s</string>
-    <string name="android_widget_diagnostic_details">chemin de lancement de la configuration : %1$s
-Intent de résultat nul : %2$s
-action : %3$s
-noms des clés extra : %4$s
-id renvoyé identique : %5$s
-widgetFeatures du fournisseur : %6$s
-mode de redimensionnement : %7$s
-page demandée : %8$s</string>
-    <string name="android_widget_diagnostic_screen">écran demandé : %1$s</string>
     <string name="home_configure">configurer</string>
     <string name="home_widget_unavailable">ce widget est indisponible</string>
     <string name="home_widget_doesnt_fit">Le widget ne tient pas dans cette grille</string>

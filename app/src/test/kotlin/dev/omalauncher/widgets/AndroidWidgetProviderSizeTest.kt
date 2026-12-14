@@ -8,8 +8,8 @@ class AndroidWidgetProviderSizeTest {
 
     private fun size(g: WidgetGridGeometry? = geometry, screen: Screen = Screen.MAIN, turned: Boolean = false,
                      minW: Int = 0, minH: Int = 0, targetW: Int? = null, targetH: Int? = null,
-                     maxW: Int = 0, maxH: Int = 0) =
-        providerCellSize(g, screen, turned, minW, minH, 0, 0, targetW, targetH, maxW, maxH)
+                     resizeMinW: Int = 0, resizeMinH: Int = 0, maxW: Int = 0, maxH: Int = 0) =
+        providerCellSize(g, screen, turned, minW, minH, resizeMinW, resizeMinH, targetW, targetH, maxW, maxH)
 
     @Test fun physicalCeilGapAndUnequalAxes() {
         assertEquals(2 to 3, size(minW = 180, minH = 151).minimum)
@@ -23,6 +23,14 @@ class AndroidWidgetProviderSizeTest {
         val actual = size(minW = 100, minH = 80, targetW = 4, targetH = 4, maxW = 210, maxH = 170)
         assertEquals(3 to 3, actual.target)
         assertEquals(3 to 3, actual.maximum)
+    }
+
+    @Test fun targetCellsDetermineInitialSizeEvenWhenResizeMinimumIsLarger() {
+        val actual = size(targetW = 2, targetH = 2, resizeMinW = 180, resizeMinH = 300)
+        assertEquals(2 to 4, actual.minimum)
+        assertEquals(2 to 2, actual.target)
+        assertEquals(2 to 2, initialPlacementMinimum(actual))
+        assertTrue(actual.fits)
     }
 
     @Test fun missingOrWrongScreenGeometryIsNotReady() {

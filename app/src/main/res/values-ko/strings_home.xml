@@ -99,18 +99,6 @@
     <string name="home_news_seconds">초</string>
     <string name="home_clear_text">지우기</string>
     <string name="home_add_android_widget">android 위젯 추가</string>
-    <string name="android_widget_diagnostic_title">위젯 설정 진단</string>
-    <string name="android_widget_diagnostic_copy">보고서 복사</string>
-    <string name="android_widget_diagnostic_report">선택한 제공자: %1$s\n위젯 ID: %2$s\n바인딩 작업 결과 코드: %3$s\n구성 작업 결과 코드: %4$s\nAndroid가 보고한 제공자: %5$s\n저장 시도: %6$s\n타일 추가: %7$s</string>
-    <string name="android_widget_diagnostic_details">구성 실행 경로: %1$s
-결과 Intent null: %2$s
-작업: %3$s
-extra 키 이름: %4$s
-반환된 위젯 ID 일치: %5$s
-제공자 widgetFeatures: %6$s
-크기 조정 모드: %7$s
-요청 페이지: %8$s</string>
-    <string name="android_widget_diagnostic_screen">요청한 화면: %1$s</string>
     <string name="home_configure">구성</string>
     <string name="home_widget_unavailable">이 위젯을 사용할 수 없습니다</string>
     <string name="home_widget_doesnt_fit">위젯이 이 그리드에 맞지 않습니다</string>
