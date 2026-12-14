@@ -38,21 +38,21 @@ class AndroidWidgetProviderSizeTest {
 
     @Test fun minimumAtPhysicalGridBoundaryFits() {
         val exactGrid = geometry.copy(cellWidthPx = 102f, cellHeightPx = 82f)
-        val actual = size(geometry = exactGrid, minW = 500, minH = 400)
+        val actual = size(g = exactGrid, minW = 500, minH = 400)
         assertEquals(5 to 5, actual.minimum)
         assertTrue(actual.fits)
     }
 
     @Test fun tooTallMinimumFailsEvenWhenGridHasManyRows() {
         val tallGrid = geometry.copy(rows = 20, availableHeightPx = 300)
-        val actual = size(geometry = tallGrid, minH = 350)
+        val actual = size(g = tallGrid, minH = 350)
         assertTrue(actual.minimum.second <= tallGrid.rows)
         assertFalse(actual.fits)
     }
 
     @Test fun turnedTooWideMinimumFailsAgainstPhysicalViewport() {
         val narrowViewport = geometry.copy(availableWidthPx = 180, columns = 20, rows = 20, turned = true)
-        val actual = size(geometry = narrowViewport, turned = true, minW = 200)
+        val actual = size(g = narrowViewport, turned = true, minW = 200)
         assertTrue(actual.minimum.second <= narrowViewport.rows)
         assertFalse(actual.fits)
     }
@@ -63,7 +63,7 @@ class AndroidWidgetProviderSizeTest {
     }
 
     @Test fun turnedAbsentMaximumUsesSwappedLogicalCapacity() {
-        val actual = size(geometry = geometry.copy(columns = 4, rows = 3), turned = true)
+        val actual = size(g = geometry.copy(columns = 4, rows = 3), turned = true)
         assertEquals(4 to 3, actual.maximum)
     }
 }
