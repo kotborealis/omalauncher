@@ -109,6 +109,7 @@ internal fun AndroidWidgetPicker(
             it.description.orEmpty().contains(needle, true)
     }
     val groups = groupWidgetPickerEntries(filtered)
+    val searchDescription = stringResource(R.string.files_search)
 
     DialogFrame(onDismiss) {
         BasicText(stringResource(R.string.home_add_android_widget), style = Mono.copy(fontSize = TextSize.Title))
@@ -118,7 +119,7 @@ internal fun AndroidWidgetPicker(
             cursorBrush = SolidColor(Palette.accent),
             modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
                 .background(Palette.background).padding(horizontal = 12.dp, vertical = 10.dp)
-                .semantics { contentDescription = context.getString(R.string.files_search) },
+                .semantics { contentDescription = searchDescription },
             decorationBox = { inner -> Box {
                 if (query.isEmpty()) BasicText(stringResource(R.string.files_search), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Item))
                 inner()
