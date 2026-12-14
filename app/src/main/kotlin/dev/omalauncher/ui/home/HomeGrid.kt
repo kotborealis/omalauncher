@@ -82,6 +82,9 @@ import dev.omalauncher.ui.Mono
 import dev.omalauncher.ui.Palette
 import dev.omalauncher.ui.frame
 
+internal fun physicalGridCellAxes(cellW: Float, cellH: Float, turned: Boolean): Pair<Float, Float> =
+    if (turned) cellH to cellW else cellW to cellH
+
 @Immutable
 private class Grid(
     val width: Int,
@@ -329,7 +332,18 @@ internal fun HomeGrid(
         val window = LocalWindowInfo.current.containerSize
         val windowSize = "${minOf(window.width, window.height)}x${maxOf(window.width, window.height)}"
         val used by remember(slots, itemsOn, layout) {
-            derivedStateOf { slots.flatten().flatMap(itemsOn).maxOfOrNull { item -> layout.cell(item.key)?.let { if (item.resizable) it.bottom else it.y + 1 } ?: 0 } ?: 0 }
+            derivedStateOf {
+                slots.flatten().flatMap(itemsOn).maxOfOrNull { item ->
+                    val placedBottom = layout.cell(item.key)?.let { if (item.resizable) it.bottom else it.y + 1 } ?: 0
+                    val providerMinBottom =
+                        if (item is dev.omalauncher.widgets.AndroidWidgetItem && item.providerSizeReady && item.providerSizeFits) {
+                            item.minSize.second
+                        } else {
+                            0
+                        }
+                    maxOf(placedBottom, providerMinBottom)
+                } ?: 0
+            }
         }
         val cols = layout.columns
         val grid =
@@ -342,7 +356,16 @@ internal fun HomeGrid(
             }
         if (!turned) SideEffect { layout.setPortraitRows(windowSize, grid.rows) }
         SideEffect {
-            layout.geometry = Triple(grid.cellW, grid.cellH, gap)
+            val (physicalCellWidth, physicalCellHeight) = physicalGridCellAxes(grid.cellW, grid.cellH, turned)
+            val geometry = dev.omalauncher.widgets.WidgetGridGeometry(
+                cellWidthPx = physicalCellWidth,
+                cellHeightPx = physicalCellHeight,
+                gapPx = gap,
+                availableWidthPx = grid.width - grid.pad.left - grid.pad.right,
+                availableHeightPx = grid.height - grid.pad.top - grid.pad.bottom,
+                columns = layout.columns, rows = grid.rows, screen = layout.screen, turned = turned,
+            )
+            if (layout.geometry != geometry) layout.geometry = geometry
             layout.pageSize = wide.width to wide.height
             layout.turned = turned
         }
@@ -638,7 +661,7 @@ internal fun HomeGrid(
                                             val x1 = if (resizeHorizontal && edges.right) g.colLine(p).coerceAtLeast(cell.x + minW) else cell.right
                                             val y0 = if (resizeVertical && edges.top) g.rowLine(p).coerceAtMost(cell.bottom - minH) else cell.y
                                             val y1 = if (resizeVertical && edges.bottom) g.rowLine(p).coerceAtLeast(cell.y + minH) else cell.bottom
-                                            val next = clampResize(cell, Cell(x0, y0, x1 - x0, y1 - y0), item.minSize, item.maxSize, g.cols)
+                                             val next = clampResize(cell, Cell(x0, y0, x1 - x0, y1 - y0), item.minSize, item.maxSize, g.cols, g.rows)
                                             if (others.none { it.overlaps(next) }) layout.set(item.key, next)
                                         }
                                         layout.save()

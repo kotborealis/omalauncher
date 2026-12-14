@@ -87,4 +87,7 @@ Resize-Modus: %7$s
 Angeforderte Seite: %8$s</string>
     <string name="android_widget_diagnostic_screen">angeforderter bildschirm: %1$s</string>
     <string name="home_configure">konfigurieren</string>
+    <string name="home_widget_unavailable">dieses widget ist nicht verfügbar</string>
+    <string name="home_widget_doesnt_fit">widget passt nicht in dieses raster</string>
+    <string name="home_widget_sizing">widget wird angepasst…</string>
 </resources>

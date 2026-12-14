@@ -112,4 +112,7 @@ chế độ đổi kích thước: %7$s
 trang được yêu cầu: %8$s</string>
     <string name="android_widget_diagnostic_screen">màn hình được yêu cầu: %1$s</string>
     <string name="home_configure">cấu hình</string>
+    <string name="home_widget_unavailable">tiện ích này không khả dụng</string>
+    <string name="home_widget_doesnt_fit">Widget không vừa lưới này</string>
+    <string name="home_widget_sizing">Đang điều chỉnh kích thước tiện ích…</string>
 </resources>

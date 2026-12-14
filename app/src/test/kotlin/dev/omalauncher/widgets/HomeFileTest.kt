@@ -137,10 +137,11 @@ class HomeFileTest {
 
     @Test fun usesProviderResizeMinimumsAndClampsTargetToMaximum() {
         assertEquals(
-            AndroidWidgetCellSize(1 to 1, 3 to 3, 3 to 3),
+            AndroidWidgetCellSize(2 to 2, 4 to 4, 4 to 4),
             providerCellSize(
-                columns = 6,
-                density = 1f,
+                geometry = WidgetGridGeometry(72f, 72f, 8, 432, 432, 6, 6, Screen.MAIN, false),
+                screen = Screen.MAIN,
+                turned = false,
                 minWidthPx = 152,
                 minHeightPx = 152,
                 minResizeWidthPx = 80,
@@ -153,11 +154,12 @@ class HomeFileTest {
         )
     }
 
-    @Test fun convertsProviderPixelsToDpAtEachDisplayDensity() {
+    @Test fun convertsProviderDimensionsToSameCellCountsAtEachDensity() {
         fun sizeAtDensity(density: Float) =
             providerCellSize(
-                columns = 6,
-                density = density,
+                geometry = WidgetGridGeometry(72f * density, 72f * density, (8 * density).toInt(), 432, 432, 6, 6, Screen.MAIN, false),
+                screen = Screen.MAIN,
+                turned = false,
                 minWidthPx = (152 * density).toInt(),
                 minHeightPx = (152 * density).toInt(),
                 minResizeWidthPx = 0,
@@ -168,17 +170,18 @@ class HomeFileTest {
                 maxResizeHeightPx = 0,
             )
 
-        assertEquals(2 to 2, sizeAtDensity(1f).target)
-        assertEquals(2 to 2, sizeAtDensity(2f).target)
+        assertEquals(3 to 3, sizeAtDensity(1f).target)
+        assertEquals(3 to 3, sizeAtDensity(2f).target)
     }
 
     @Test fun keepsTargetCellCountsIndependentOfDisplayDensity() {
         fun sizeAtDensity(density: Float) =
             providerCellSize(
-                columns = 6,
-                density = density,
+                geometry = WidgetGridGeometry(72f * density, 72f * density, (8 * density).toInt(), 432, 432, 6, 6, Screen.MAIN, false),
+                screen = Screen.MAIN,
+                turned = false,
                 minWidthPx = (152 * density).toInt(),
-                minHeightPx = (152 * density).toInt(),
+                minHeightPx = (80 * density).toInt(),
                 minResizeWidthPx = 0,
                 minResizeHeightPx = 0,
                 targetCellWidth = 3,
@@ -193,10 +196,11 @@ class HomeFileTest {
 
     @Test fun fallsBackToProviderMinimumWhenResizeBoundsAreAbsent() {
         assertEquals(
-            AndroidWidgetCellSize(2 to 2, 2 to 2, 6 to Int.MAX_VALUE),
+            AndroidWidgetCellSize(3 to 3, 3 to 3, 6 to 6),
             providerCellSize(
-                columns = 6,
-                density = 1f,
+                geometry = WidgetGridGeometry(72f, 72f, 8, 432, 432, 6, 6, Screen.MAIN, false),
+                screen = Screen.MAIN,
+                turned = false,
                 minWidthPx = 152,
                 minHeightPx = 152,
                 minResizeWidthPx = 0,

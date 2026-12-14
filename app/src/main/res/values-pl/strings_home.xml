@@ -118,4 +118,7 @@ tryb zmiany rozmiaru: %7$s
 żądana strona: %8$s</string>
     <string name="android_widget_diagnostic_screen">żądany ekran: %1$s</string>
     <string name="home_configure">konfiguruj</string>
+    <string name="home_widget_unavailable">ten widżet jest niedostępny</string>
+    <string name="home_widget_doesnt_fit">Widget nie mieści się w tej siatce</string>
+    <string name="home_widget_sizing">Dopasowywanie rozmiaru widżetu…</string>
 </resources>

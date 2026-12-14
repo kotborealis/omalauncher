@@ -1,6 +1,8 @@
 package dev.omalauncher.ui.home
 
 import android.appwidget.AppWidgetProviderInfo
+import android.content.pm.PackageManager
+import android.os.Build
 import androidx.core.graphics.drawable.toBitmap
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -20,7 +22,6 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -28,12 +29,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.platform.LocalContext
 import dev.omalauncher.R
 import dev.omalauncher.ui.BracketAction
 import dev.omalauncher.ui.DialogFrame
@@ -43,6 +47,35 @@ import dev.omalauncher.ui.TextSize
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+internal data class WidgetPickerEntry(
+    val info: AppWidgetProviderInfo,
+    val title: String,
+    val appName: String,
+    val description: String?,
+    val minWidthCells: Int,
+    val minHeightCells: Int,
+)
+
+internal fun groupWidgetPickerEntries(entries: List<WidgetPickerEntry>): List<Pair<String, List<WidgetPickerEntry>>> {
+    val appNames = entries.groupBy { it.info.provider.packageName }
+        .mapValues { (_, widgets) -> widgets.first().appName }
+    return entries.groupBy { it.info.provider.packageName }.entries
+        .sortedWith(compareBy<Map.Entry<String, List<WidgetPickerEntry>>>(
+            { appNames[it.key].orEmpty().lowercase() },
+            { it.key.lowercase() },
+            { it.key },
+        ))
+        .map { it.key to it.value }
+}
+
+internal fun pickerDescription(info: AppWidgetProviderInfo, api: Int, packageManager: PackageManager): CharSequence? =
+    if (api >= Build.VERSION_CODES.S) runCatching { info.loadDescription(packageManager) }.getOrNull()?.takeIf { it.isNotBlank() } else null
+
+internal fun pickerCellSize(info: AppWidgetProviderInfo, api: Int): Pair<Int, Int>? =
+    if (api >= Build.VERSION_CODES.S && info.targetCellWidth > 0 && info.targetCellHeight > 0) {
+        info.targetCellWidth to info.targetCellHeight
+    } else null
+
 @Composable
 internal fun AndroidWidgetPicker(
     providers: List<AppWidgetProviderInfo>,
@@ -51,48 +84,52 @@ internal fun AndroidWidgetPicker(
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     val context = LocalContext.current
-    val packageManager = context.packageManager
-    val labeledProviders = remember(providers, packageManager) {
-        providers.map { info ->
-            val label = info.loadLabel(packageManager).toString()
-            val appName = runCatching {
-                packageManager.getApplicationLabel(packageManager.getApplicationInfo(info.provider.packageName, 0)).toString()
-            }.getOrDefault("")
-            Triple(info, label, appName)
+    val entries by produceState<List<WidgetPickerEntry>>(emptyList(), providers) {
+        value = withContext(Dispatchers.IO) {
+            providers.mapNotNull { info ->
+                runCatching {
+                    val app = context.packageManager.getApplicationInfo(info.provider.packageName, 0)
+                    val cells = pickerCellSize(info, Build.VERSION.SDK_INT)
+                    WidgetPickerEntry(
+                        info, info.loadLabel(context.packageManager).toString(),
+                        context.packageManager.getApplicationLabel(app).toString(),
+                        pickerDescription(info, Build.VERSION.SDK_INT, context.packageManager)?.toString(),
+                        cells?.first ?: info.minWidth, cells?.second ?: info.minHeight,
+                    )
+                }.getOrNull()
+            }
         }
     }
     val needle = query.trim()
-    val filtered = labeledProviders.filter { (_, label, appName) ->
-        needle.isEmpty() || label.contains(needle, ignoreCase = true) ||
-            appName.contains(needle, ignoreCase = true)
-    }.sortedBy { (_, label, _) -> label.lowercase() }
+    val filtered = entries.filter {
+        needle.isEmpty() || it.title.contains(needle, true) || it.appName.contains(needle, true) ||
+            it.description.orEmpty().contains(needle, true)
+    }
+    val groups = groupWidgetPickerEntries(filtered)
 
     DialogFrame(onDismiss) {
         BasicText(stringResource(R.string.home_add_android_widget), style = Mono.copy(fontSize = TextSize.Title))
         BasicTextField(
-            value = query,
-            onValueChange = { query = it },
-            singleLine = true,
+            value = query, onValueChange = { query = it }, singleLine = true,
             textStyle = Mono.copy(color = Palette.foreground, fontSize = TextSize.Item),
             cursorBrush = SolidColor(Palette.accent),
             modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
-                .background(Palette.background).padding(horizontal = 12.dp, vertical = 10.dp),
-            decorationBox = { innerTextField ->
-                Box {
-                    if (query.isEmpty()) BasicText(stringResource(R.string.files_search), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Item))
-                    innerTextField()
-                }
-            },
+                .background(Palette.background).padding(horizontal = 12.dp, vertical = 10.dp)
+                .semantics { contentDescription = context.getString(R.string.files_search) },
+            decorationBox = { inner -> Box {
+                if (query.isEmpty()) BasicText(stringResource(R.string.files_search), style = Mono.copy(color = Palette.muted, fontSize = TextSize.Item))
+                inner()
+            } },
         )
-        if (filtered.isEmpty()) {
-            BasicText(stringResource(R.string.files_no_matches), style = Mono.copy(color = Palette.muted))
-        } else {
-            LazyColumn(
-                modifier = Modifier.fillMaxWidth().heightIn(max = 440.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-                items(filtered, key = { (info, _, _) -> info.provider.flattenToString() }) { (info, title, appName) ->
-                    WidgetProviderRow(info, title, appName) { onSelect(info) }
+        if (groups.isEmpty()) BasicText(stringResource(R.string.files_no_matches), style = Mono.copy(color = Palette.muted))
+        else LazyColumn(Modifier.fillMaxWidth().heightIn(max = 440.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            groups.forEach { (packageName, appEntries) ->
+                val appName = appEntries.first().appName
+                item(key = "app:$packageName") {
+                    AppGroupHeader(appName, packageName)
+                }
+                items(appEntries, key = { it.info.provider.flattenToString() }) { entry ->
+                    WidgetProviderRow(entry) { onSelect(entry.info) }
                 }
             }
         }
@@ -103,9 +140,28 @@ internal fun AndroidWidgetPicker(
 }
 
 @Composable
-private fun WidgetProviderRow(info: AppWidgetProviderInfo, title: String, appName: String, onClick: () -> Unit) {
+private fun AppGroupHeader(appName: String, packageName: String) {
     val context = LocalContext.current
-    val bitmap by produceState<androidx.compose.ui.graphics.ImageBitmap?>(null, info) {
+    val bitmap by produceState<ImageBitmap?>(null, packageName) {
+        value = withContext(Dispatchers.IO) {
+            runCatching {
+                context.packageManager.getApplicationIcon(packageName).toBitmap().asImageBitmap()
+            }.getOrNull()
+        }
+    }
+    Row(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 2.dp)
+        .semantics { contentDescription = appName }, verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        bitmap?.let { Image(it, appName, Modifier.size(28.dp)) }
+        BasicText(appName, style = Mono.copy(color = Palette.accent, fontSize = TextSize.Item))
+    }
+}
+
+@Composable
+private fun WidgetProviderRow(entry: WidgetPickerEntry, onClick: () -> Unit) {
+    val context = LocalContext.current
+    val info = entry.info
+    val bitmap by produceState<ImageBitmap?>(null, info) {
         value = withContext(Dispatchers.IO) {
             val density = context.resources.displayMetrics.densityDpi
             val drawable = runCatching { info.loadPreviewImage(context, density) }.getOrNull()
@@ -113,21 +169,23 @@ private fun WidgetProviderRow(info: AppWidgetProviderInfo, title: String, appNam
             runCatching { drawable?.toBitmap()?.asImageBitmap() }.getOrNull()
         }
     }
+    val size = pickerCellSize(info, Build.VERSION.SDK_INT)?.let { "${it.first}×${it.second}" }
+        ?: "${info.minWidth}×${info.minHeight} dp"
+    val a11y = listOfNotNull(entry.title, entry.appName, size, entry.description)
+        .joinToString(", ")
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
-            .background(Palette.background).clickable(onClick = onClick)
-            .padding(10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Palette.background)
+            .clickable(onClick = onClick).semantics { contentDescription = a11y }.padding(10.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        if (bitmap != null) Image(bitmap!!, title, Modifier.size(64.dp))
-        else Box(Modifier.size(64.dp).clip(RoundedCornerShape(10.dp)).background(Palette.surface),
-            contentAlignment = Alignment.Center) {
-            BasicText(title.take(1).uppercase(), style = Mono.copy(color = Palette.accent, fontSize = TextSize.Title))
+        if (bitmap != null) Image(bitmap!!, a11y, Modifier.size(64.dp))
+        else Box(Modifier.size(64.dp).clip(RoundedCornerShape(10.dp)).background(Palette.surface), contentAlignment = Alignment.Center) {
+            BasicText(entry.title.take(1).uppercase(), style = Mono.copy(color = Palette.accent, fontSize = TextSize.Title))
         }
         Column {
-            BasicText(title, style = Mono.copy(fontSize = TextSize.Item), maxLines = 2, overflow = TextOverflow.Ellipsis)
-            BasicText(appName, style = Mono.copy(color = Palette.muted), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            BasicText(entry.title, style = Mono.copy(fontSize = TextSize.Item), maxLines = 2, overflow = TextOverflow.Ellipsis)
+            BasicText(size, style = Mono.copy(color = Palette.muted))
+            entry.description?.let { BasicText(it, style = Mono.copy(color = Palette.muted), maxLines = 2, overflow = TextOverflow.Ellipsis) }
         }
     }
 }

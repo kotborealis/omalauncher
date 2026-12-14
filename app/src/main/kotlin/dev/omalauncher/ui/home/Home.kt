@@ -440,7 +440,9 @@ fun HomeScreen(
                                 state.sharing = spec
                             }
                         }
-                        if (item is AndroidWidgetItem && engine.androidWidgets.providerInfo(item.appWidgetId)?.configure != null) {
+                        if (item is AndroidWidgetItem && engine.androidWidgets.providerInfo(item.appWidgetId)?.let {
+                                it.configure != null && it.widgetFeatures and android.appwidget.AppWidgetProviderInfo.WIDGET_FEATURE_RECONFIGURABLE != 0
+                            } == true) {
                             EditAction(stringResource(R.string.home_configure)) {
                                 state.editing = null
                                 state.onConfigureAndroidWidget(item.appWidgetId)
@@ -677,16 +679,19 @@ private fun HomeTile(
             )
         }
         is AndroidWidgetItem -> {
-            AndroidView(
-                factory = { context ->
-                    engine.androidWidgets.view(
-                        context,
-                        item.appWidgetId,
-                        androidWidgetColors(),
-                    ) ?: android.view.View(context)
-                },
-                modifier = tile.tile(highlighted).fillMaxSize().onSizeChanged { size ->
-                    engine.androidWidgets.updateSize(item.appWidgetId, (size.width / density.density).toInt(), (size.height / density.density).toInt())
+            val localView = LocalView.current
+            val hostView = remember(item.appWidgetId) {
+                engine.androidWidgets.view(localView.context, item.appWidgetId, androidWidgetColors())
+            }
+            if (item.provider == null) AndroidWidgetUnavailable(tile.tile(highlighted).fillMaxSize(), R.string.home_widget_unavailable)
+            else if (!item.providerSizeReady) AndroidWidgetUnavailable(tile.tile(highlighted).fillMaxSize(), R.string.home_widget_sizing)
+            else if (!item.providerSizeFits) AndroidWidgetUnavailable(tile.tile(highlighted).fillMaxSize(), R.string.home_widget_doesnt_fit)
+            else if (hostView == null) AndroidWidgetUnavailable(tile.tile(highlighted).fillMaxSize(), R.string.home_widget_unavailable)
+            else AndroidView(
+                factory = { hostView },
+                modifier = tile.tile(highlighted).fillMaxSize().clearFocusOnDetach(hostView),
+                onSizeChanged = { size ->
+                    engine.androidWidgets.updateSize(item.appWidgetId, with(density) { size.width.toDp().value.toInt() }, with(density) { size.height.toDp().value.toInt() })
                 },
                 update = { view ->
                     (view as? android.appwidget.AppWidgetHostView)?.let {

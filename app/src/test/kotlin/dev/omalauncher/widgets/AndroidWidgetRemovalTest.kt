@@ -32,4 +32,19 @@ class AndroidWidgetRemovalTest {
         assertEquals(true, packageRemovalMatches("pkg", null, "pkg", false))
         assertEquals(false, packageRemovalMatches("pkg", "pkg", "pkg", true))
     }
+
+    @Test
+    fun invalidLayoutNeverAuthorizesHostIdDeletion() {
+        assertEquals(emptySet<Int>(), appWidgetIdsToDelete(setOf(1, 2), emptySet(), emptySet(), false))
+    }
+
+    @Test
+    fun pendingAndDeclaredIdsSurviveReconciliationCandidateSelection() {
+        assertEquals(setOf(3), appWidgetIdsToDelete(setOf(1, 2, 3), setOf(1), setOf(2)))
+    }
+
+    @Test
+    fun acceptedSavedPlacementCanBeRetainedWithoutLiveHostId() {
+        assertEquals(emptySet<Int>(), appWidgetIdsToDelete(emptySet(), setOf(41), emptySet()))
+    }
 }

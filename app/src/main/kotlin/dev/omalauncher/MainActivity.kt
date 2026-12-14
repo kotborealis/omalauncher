@@ -268,7 +268,6 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
-        runtime.widgets.cleanupUninstalledAndroidWidgets()
         val filter = IntentFilter(Intent.ACTION_PACKAGE_REMOVED).apply { addDataScheme("package") }
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) {
@@ -325,14 +324,24 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun showAndroidWidgetPicker() {
-        val manager = AppWidgetManager.getInstance(this)
-        val providers = runCatching {
-            manager.getInstalledProvidersForProfile(
-                android.os.Process.myUserHandle(),
-            ).filter { it.widgetCategory == 0 || it.widgetCategory and AppWidgetProviderInfo.WIDGET_CATEGORY_HOME_SCREEN != 0 }
-                .sortedBy { it.loadLabel(packageManager).toString().lowercase() }
-        }.getOrDefault(emptyList())
-        state.androidWidgetProviders = providers
+        state.androidWidgetProviders = emptyList()
+        lifecycleScope.launch {
+            val providers = withContext(Dispatchers.IO) {
+                runCatching {
+                    AppWidgetManager.getInstance(this@MainActivity)
+                        .getInstalledProvidersForProfile(android.os.Process.myUserHandle())
+                        .filter {
+                            (it.widgetCategory == 0 ||
+                                it.widgetCategory and AppWidgetProviderInfo.WIDGET_CATEGORY_HOME_SCREEN != 0) &&
+                                it.provider.packageName != packageName
+                        }
+                        .sortedBy { it.loadLabel(packageManager).toString().lowercase() }
+                }.getOrDefault(emptyList())
+            }
+            if (!isFinishing && !isDestroyed && state.androidWidgetProviders != null) {
+                state.androidWidgetProviders = providers
+            }
+        }
     }
 
     private fun bindAndroidWidget(providerInfo: AppWidgetProviderInfo) {
@@ -345,13 +354,14 @@ class MainActivity : ComponentActivity() {
         pendingAndroidWidgetResizeMode = providerInfo.resizeMode
         Log.d(ANDROID_WIDGET_TAG, "bind provider=${provider.flattenToShortString()} id=$id")
         runCatching {
-            if (manager.bindAppWidgetIdIfAllowed(id, provider)) {
+            if (manager.bindAppWidgetIdIfAllowed(id, providerInfo.profile, provider)) {
                 finishAndroidWidgetBinding(id)
             } else {
                 androidWidgetBinding.launch(
                     Intent(AppWidgetManager.ACTION_APPWIDGET_BIND)
                         .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
-                        .putExtra(AppWidgetManager.EXTRA_APPWIDGET_PROVIDER, provider),
+                        .putExtra(AppWidgetManager.EXTRA_APPWIDGET_PROVIDER, provider)
+                        .putExtra(AppWidgetManager.EXTRA_APPWIDGET_PROVIDER_PROFILE, providerInfo.profile),
                 )
             }
         }.onFailure {

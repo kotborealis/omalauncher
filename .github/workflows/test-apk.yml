@@ -68,11 +68,11 @@ jobs:
             printf 'keyPassword=%s\n' "$APK_KEY_PASSWORD"
           } > keystore.properties
 
-      - name: Run widget layout unit tests
-        run: ./gradlew :app:testFossDebugUnitTest --tests 'dev.omalauncher.widgets.HomeFileTest' --tests 'dev.omalauncher.widgets.AndroidWidgetRemovalTest' --tests 'dev.omalauncher.widgets.AndroidWidgetConfigurationTest' --tests 'dev.omalauncher.ui.home.HomeGridResizeTest'
+      - name: Run unit tests
+        run: ./gradlew :owl:test :app:testFossDebugUnitTest :owl:owlJar
 
-      - name: Assemble Foss debug APK
-        run: ./gradlew :app:assembleFossDebug
+      - name: Build and lint
+        run: ./gradlew :app:assembleFossDebug :app:lintFossDebug :app:lintPlayDebug
 
       - name: Verify APK signature
         run: |

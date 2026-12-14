@@ -85,4 +85,7 @@ extra 键名：%4$s
 请求的页面：%8$s</string>
     <string name="android_widget_diagnostic_screen">请求的屏幕：%1$s</string>
     <string name="home_configure">配置</string>
+    <string name="home_widget_unavailable">此小组件不可用</string>
+    <string name="home_widget_doesnt_fit">小组件无法适应此网格</string>
+    <string name="home_widget_sizing">正在调整小组件大小…</string>
 </resources>
