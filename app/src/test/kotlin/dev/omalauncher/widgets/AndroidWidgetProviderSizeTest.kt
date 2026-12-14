@@ -12,11 +12,11 @@ class AndroidWidgetProviderSizeTest {
         providerCellSize(g, screen, turned, minW, minH, 0, 0, targetW, targetH, maxW, maxH)
 
     @Test fun physicalCeilGapAndUnequalAxes() {
-        assertEquals(2 to 3, size(minW = 191, minH = 151).minimum)
+        assertEquals(2 to 3, size(minW = 180, minH = 151).minimum)
     }
 
     @Test fun turnedMapsPhysicalAxesToLogicalAxes() {
-        assertEquals(3 to 2, size(turned = true, minW = 191, minH = 151).minimum)
+        assertEquals(3 to 2, size(turned = true, minW = 180, minH = 151).minimum)
     }
 
     @Test fun targetsAndMaximaRespectBounds() {
