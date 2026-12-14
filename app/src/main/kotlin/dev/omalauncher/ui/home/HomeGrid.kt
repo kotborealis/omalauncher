@@ -197,6 +197,14 @@ internal data class Edges(
     val any get() = left || top || right || bottom
 }
 
+internal fun filterResizeEdges(raw: Edges, resizeMode: Int): Edges {
+    val allowed = dev.omalauncher.widgets.allowedResizeEdges(
+        dev.omalauncher.widgets.ResizeEdges(raw.left, raw.right, raw.top, raw.bottom),
+        resizeMode,
+    )
+    return Edges(allowed.left, allowed.top, allowed.right, allowed.bottom)
+}
+
 /** Android's back gesture claims the outermost strip of the screen's side edges. */
 internal fun edgesAt(
     rect: IntRect,
@@ -612,13 +620,8 @@ internal fun HomeGrid(
                             arrange.holding = true
                             try {
                                 val rect = g.rect(item, cell)
-                                val rawEdges = if (item.resizable) g.edges(edgesAt(rect, selAt, grab, sideGrab)) else Edges(false, false, false, false)
-                                val edges = if (item is dev.omalauncher.widgets.AndroidWidgetItem) {
-                                    dev.omalauncher.widgets.allowedResizeEdges(
-                                        dev.omalauncher.widgets.ResizeEdges(rawEdges.left, rawEdges.right, rawEdges.top, rawEdges.bottom),
-                                        item.resizeMode,
-                                    ).let { Edges(it.left, it.right, it.top, it.bottom) }
-                                } else rawEdges
+                                val physicalEdges = if (item.resizable) edgesAt(rect, selAt, grab, sideGrab) else Edges(false, false, false, false)
+                                val edges = g.edges(if (item is dev.omalauncher.widgets.AndroidWidgetItem) filterResizeEdges(physicalEdges, item.resizeMode) else physicalEdges)
                                 when {
                                     edges.any -> {
                                         val others = placed.filter { it.first.key != item.key }.map { it.second }
@@ -626,11 +629,8 @@ internal fun HomeGrid(
                                             val minW = item.minSize.first.coerceAtMost(g.cols)
                                             val minH = item.minSize.second
                                             val p = g.local(position, selSide)
-                                            val (allowWidth, allowHeight) = if (item is dev.omalauncher.widgets.AndroidWidgetItem) {
-                                                dev.omalauncher.widgets.allowedResizeDimensions(item.resizeMode)
-                                            } else true to true
-                                            val resizeHorizontal = allowWidth && (edges.left || edges.right)
-                                            val resizeVertical = allowHeight && (edges.top || edges.bottom)
+                                            val resizeHorizontal = edges.left || edges.right
+                                            val resizeVertical = edges.top || edges.bottom
                                             val x0 = if (resizeHorizontal && edges.left) g.colLine(p).coerceAtMost(cell.right - minW) else cell.x
                                             val x1 = if (resizeHorizontal && edges.right) g.colLine(p).coerceAtLeast(cell.x + minW) else cell.right
                                             val y0 = if (resizeVertical && edges.top) g.rowLine(p).coerceAtMost(cell.bottom - minH) else cell.y
