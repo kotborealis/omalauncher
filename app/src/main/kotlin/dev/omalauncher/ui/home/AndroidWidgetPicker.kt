@@ -73,6 +73,7 @@ internal fun groupWidgetPickerEntries(entries: List<WidgetPickerEntry>): List<Pa
 internal fun pickerDescription(info: AppWidgetProviderInfo, api: Int, context: android.content.Context): CharSequence? =
     if (api >= Build.VERSION_CODES.S) runCatching { info.loadDescription(context) }.getOrNull()?.takeIf { it.isNotBlank() } else null
 
+@SuppressLint("NewApi")
 internal fun pickerCellSize(info: AppWidgetProviderInfo, api: Int): Pair<Int, Int>? =
     if (api >= Build.VERSION_CODES.S && info.targetCellWidth > 0 && info.targetCellHeight > 0) {
         info.targetCellWidth to info.targetCellHeight
