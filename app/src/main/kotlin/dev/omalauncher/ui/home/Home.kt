@@ -286,7 +286,11 @@ fun HomeScreen(
         when (item) {
             is WidgetItem -> engine.removeWidget(item.spec)
             is Shortcut, is Folder -> engine.shortcuts.remove(item.key)
-            is AndroidWidgetItem -> engine.androidWidgets.remove(item.appWidgetId)
+            is AndroidWidgetItem -> {
+                engine.androidWidgets.remove(item.appWidgetId)
+                engine.home.removeAndroidWidgetTile(item.appWidgetId)
+                return
+            }
         }
         engine.layout.remove(item.key)
     }

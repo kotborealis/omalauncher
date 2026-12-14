@@ -71,6 +71,7 @@ class HomeStore(
 
     fun removeAndroidWidgetTile(id: Int) {
         currentAndroidWidgetTiles.removeAll { it.appWidgetId == id }
+        androidWidgetTilesByScreen.values.forEach { tiles -> tiles.removeAll { it.appWidgetId == id } }
         if (acceptedLayout) synced.readable = true
         layout.remove("android-widget:$id")
     }
