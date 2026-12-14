@@ -421,7 +421,7 @@ class HomeStore(
                                     size = tile.cell?.let { it.w to it.h } ?: (1 to 1)
                                 } else {
                                     val canonicalRecord = record ?: AndroidWidgetRecord(tile.appWidgetId, provider)
-                                    val dimensions = engine.androidWidgets.providerSize(tile.appWidgetId, screen, layout.geometry?.takeIf { geometry -> geometry.screen == screen })
+                                    val dimensions = engine.androidWidgets.providerSize(tile.appWidgetId, Screen.MAIN, layout.geometry?.takeIf { geometry -> geometry.screen == Screen.MAIN })
                                     val item = AndroidWidgetItem(tile.appWidgetId, page, canonicalRecord.provider, dimensions.minimum, dimensions.maximum, dimensions.target, dimensions.resizeMode, dimensions.geometryReady, dimensions.fits)
                                     if (!placed.add(item.key)) {
                                         problems += "$at: Android widget ${tile.appWidgetId} is on home already; left out here"
@@ -435,7 +435,7 @@ class HomeStore(
                         }
                         if (key in cells) return@forEachIndexed
                         val bounded = if (tile is AndroidWidgetTile && tile.provider != null) {
-                            val dimensions = engine.androidWidgets.providerSize(tile.appWidgetId, screen, layout.geometry?.takeIf { geometry -> geometry.screen == screen })
+                            val dimensions = engine.androidWidgets.providerSize(tile.appWidgetId, Screen.MAIN, layout.geometry?.takeIf { geometry -> geometry.screen == Screen.MAIN })
                             tile.cell?.rescaled(file.columns, cols)?.let { clampCellSize(it, dimensions.minimum, dimensions.maximum, cols) }
                         } else tile.cell
                         cells[key] =

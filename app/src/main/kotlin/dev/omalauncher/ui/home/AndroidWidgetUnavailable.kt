@@ -12,14 +12,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.Text
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.ui.Alignment
 import dev.omalauncher.R
 import dev.omalauncher.ui.Palette
 
 @Composable
 internal fun AndroidWidgetUnavailable(modifier: Modifier = Modifier, message: Int = R.string.home_widget_unavailable) {
-    Box(modifier.fillMaxSize().background(Palette.background, RoundedCornerShape(12.dp)).padding(12.dp)) {
-        Text(stringResource(message), color = Palette.muted, textAlign = TextAlign.Center)
+    Box(modifier.fillMaxSize().background(Palette.background, RoundedCornerShape(12.dp)).padding(12.dp), contentAlignment = Alignment.Center) {
+        BasicText(stringResource(message), style = dev.omalauncher.ui.Mono.copy(color = Palette.muted, textAlign = TextAlign.Center))
     }
 }
 

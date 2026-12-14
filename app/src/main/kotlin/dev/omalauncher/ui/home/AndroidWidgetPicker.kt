@@ -1,7 +1,6 @@
 package dev.omalauncher.ui.home
 
 import android.appwidget.AppWidgetProviderInfo
-import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.graphics.drawable.toBitmap
 import androidx.compose.foundation.Image
@@ -68,8 +67,8 @@ internal fun groupWidgetPickerEntries(entries: List<WidgetPickerEntry>): List<Pa
         .map { it.key to it.value }
 }
 
-internal fun pickerDescription(info: AppWidgetProviderInfo, api: Int, packageManager: PackageManager): CharSequence? =
-    if (api >= Build.VERSION_CODES.S) runCatching { info.loadDescription(packageManager) }.getOrNull()?.takeIf { it.isNotBlank() } else null
+internal fun pickerDescription(info: AppWidgetProviderInfo, api: Int, context: android.content.Context): CharSequence? =
+    if (api >= Build.VERSION_CODES.S) runCatching { info.loadDescription(context) }.getOrNull()?.takeIf { it.isNotBlank() } else null
 
 internal fun pickerCellSize(info: AppWidgetProviderInfo, api: Int): Pair<Int, Int>? =
     if (api >= Build.VERSION_CODES.S && info.targetCellWidth > 0 && info.targetCellHeight > 0) {
@@ -93,7 +92,7 @@ internal fun AndroidWidgetPicker(
                     WidgetPickerEntry(
                         info, info.loadLabel(context.packageManager).toString(),
                         context.packageManager.getApplicationLabel(app).toString(),
-                        pickerDescription(info, Build.VERSION.SDK_INT, context.packageManager)?.toString(),
+                        pickerDescription(info, Build.VERSION.SDK_INT, context)?.toString(),
                         cells?.first ?: info.minWidth, cells?.second ?: info.minHeight,
                     )
                 }.getOrNull()

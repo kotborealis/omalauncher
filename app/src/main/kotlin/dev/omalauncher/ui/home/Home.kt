@@ -689,8 +689,7 @@ private fun HomeTile(
             else if (!item.providerSizeFits) AndroidWidgetUnavailable(tile.tile(highlighted).fillMaxSize(), R.string.home_widget_doesnt_fit)
             else AndroidView(
                 factory = { hostView },
-                modifier = tile.tile(highlighted).fillMaxSize().clearFocusOnDetach(hostView),
-                onSizeChanged = { size ->
+                modifier = tile.tile(highlighted).fillMaxSize().clearFocusOnDetach(hostView).onSizeChanged { size ->
                     engine.androidWidgets.updateSize(item.appWidgetId, with(density) { size.width.toDp().value.toInt() }, with(density) { size.height.toDp().value.toInt() })
                 },
                 update = { view ->

@@ -354,7 +354,7 @@ class MainActivity : ComponentActivity() {
         pendingAndroidWidgetResizeMode = providerInfo.resizeMode
         Log.d(ANDROID_WIDGET_TAG, "bind provider=${provider.flattenToShortString()} id=$id")
         runCatching {
-            if (manager.bindAppWidgetIdIfAllowed(id, providerInfo.profile, provider)) {
+            if (manager.bindAppWidgetIdIfAllowed(id, providerInfo.profile, provider, null)) {
                 finishAndroidWidgetBinding(id)
             } else {
                 androidWidgetBinding.launch(
