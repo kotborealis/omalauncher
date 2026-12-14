@@ -147,7 +147,7 @@ private class Grid(
         cell: Float,
     ) = ((px - start + gap / 2f) / cell).roundToInt()
 
-    fun edges(e: Edges) = if (turned) Edges(left = e.top, top = e.left, right = e.bottom, bottom = e.right) else e
+    fun edges(e: Edges) = mapGridEdges(e, turned)
 
     fun side(p: Offset) = (p.x / width).toInt().coerceIn(0, per - 1)
 
@@ -196,6 +196,9 @@ internal data class Edges(
 ) {
     val any get() = left || top || right || bottom
 }
+
+internal fun mapGridEdges(edges: Edges, turned: Boolean) =
+    if (turned) Edges(left = edges.top, top = edges.left, right = edges.bottom, bottom = edges.right) else edges
 
 internal fun filterResizeEdges(raw: Edges, resizeMode: Int): Edges {
     val allowed = dev.omalauncher.widgets.allowedResizeEdges(

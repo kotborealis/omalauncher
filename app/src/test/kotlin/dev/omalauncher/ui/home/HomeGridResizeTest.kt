@@ -22,12 +22,9 @@ class HomeGridResizeTest {
         val both = android.appwidget.AppWidgetProviderInfo.RESIZE_BOTH
         val right = Edges(false, false, true, false)
 
-        val grid = Grid(100, 100, 0, GridPad(0, 0, 0, 0), 2)
-        val turnedGrid = Grid(100, 100, 0, GridPad(0, 0, 0, 0), 2, turned = true)
-
-        assertEquals(right, grid.edges(filterResizeEdges(right, horizontal)))
-        assertFalse(grid.edges(filterResizeEdges(right, vertical)).any)
-        assertEquals(right, grid.edges(filterResizeEdges(right, both)))
-        assertEquals(Edges(false, false, false, true), turnedGrid.edges(filterResizeEdges(right, horizontal)))
+        assertEquals(right, mapGridEdges(filterResizeEdges(right, horizontal), turned = false))
+        assertFalse(mapGridEdges(filterResizeEdges(right, vertical), turned = true).any)
+        assertEquals(right, mapGridEdges(filterResizeEdges(right, both), turned = false))
+        assertEquals(Edges(false, false, false, true), mapGridEdges(filterResizeEdges(right, horizontal), turned = true))
     }
 }
