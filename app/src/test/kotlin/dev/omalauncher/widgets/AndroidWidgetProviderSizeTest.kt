@@ -27,9 +27,14 @@ class AndroidWidgetProviderSizeTest {
 
     @Test fun targetCellsDetermineInitialSizeEvenWhenResizeMinimumIsLarger() {
         val actual = size(targetW = 2, targetH = 2, resizeMinW = 180, resizeMinH = 300)
-        assertEquals(2 to 4, actual.minimum)
+        assertEquals(2 to 2, actual.minimum)
         assertEquals(2 to 2, actual.target)
-        assertEquals(2 to 2, initialPlacementMinimum(actual))
+        assertTrue(actual.fits)
+    }
+
+    @Test fun outOfGridTargetCellsFallBackToProviderDimensions() {
+        val actual = size(minW = 110, minH = 80, targetW = 16, targetH = 13)
+        assertEquals(2 to 2, actual.target)
         assertTrue(actual.fits)
     }
 

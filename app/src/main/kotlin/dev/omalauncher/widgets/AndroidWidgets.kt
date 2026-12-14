@@ -30,12 +30,6 @@ data class AndroidWidgetCellSize(
     val fits: Boolean = true,
 )
 
-internal fun initialPlacementMinimum(minimum: Pair<Int, Int>, target: Pair<Int, Int>): Pair<Int, Int> =
-    minimum.first.coerceAtMost(target.first) to minimum.second.coerceAtMost(target.second)
-
-internal fun initialPlacementMinimum(size: AndroidWidgetCellSize): Pair<Int, Int> =
-    initialPlacementMinimum(size.minimum, size.target)
-
 internal fun allowedResizeDimensions(resizeMode: Int): Pair<Boolean, Boolean> =
     ((resizeMode and AppWidgetProviderInfo.RESIZE_HORIZONTAL) != 0) to
         ((resizeMode and AppWidgetProviderInfo.RESIZE_VERTICAL) != 0)
@@ -76,18 +70,20 @@ internal fun providerCellSize(
     val minHeight = if (minResizeHeightPx > 0) minResizeHeightPx else minHeightPx
     val rawMin = physical(widthCells(minWidth), heightCells(minHeight))
     val physicalMinFits = minWidthPx.coerceAtLeast(0) <= g.availableWidthPx && minHeightPx.coerceAtLeast(0) <= g.availableHeightPx
-    val minimum = rawMin
     val columns = g.columns
     val rows = g.rows
     val physicalCapacity = if (turned) rows to columns else columns to rows
+    val targetWidth = targetCellWidth?.takeIf { it in 1..physicalCapacity.first } ?: widthCells(minWidthPx)
+    val targetHeight = targetCellHeight?.takeIf { it in 1..physicalCapacity.second } ?: heightCells(minHeightPx)
     val maximum =
         physical(
             if (maxResizeWidthPx > 0) widthCells(maxResizeWidthPx) else physicalCapacity.first,
             if (maxResizeHeightPx > 0) heightCells(maxResizeHeightPx) else physicalCapacity.second,
-        ).let { it.first.coerceAtLeast(minimum.first) to it.second.coerceAtLeast(minimum.second) }
+        ).let { it.first.coerceAtLeast(rawMin.first) to it.second.coerceAtLeast(rawMin.second) }
     val target =
-        physical(targetCellWidth?.takeIf { it > 0 } ?: widthCells(minWidthPx), targetCellHeight?.takeIf { it > 0 } ?: heightCells(minHeightPx))
+        physical(targetWidth, targetHeight)
             .let { it.first.coerceIn(1, maximum.first) to it.second.coerceIn(1, maximum.second) }
+    val minimum = rawMin.first.coerceAtMost(target.first) to rawMin.second.coerceAtMost(target.second)
     val fits = physicalMinFits && target.first <= columns && target.second <= rows
     return AndroidWidgetCellSize(minimum, target, maximum, resizeMode, true, fits)
 }

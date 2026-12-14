@@ -298,8 +298,7 @@ class HomeStore(
                         moves += item to page
                         val size = if (item is AndroidWidgetItem) item.size ?: sizeOf(item.key, screen, specs, cols) else sizeOf(item.key, screen, specs, cols)
                         val savedCell = if (tile is AndroidWidgetTile && item is AndroidWidgetItem) {
-                            val placementMinimum = item.size?.let { initialPlacementMinimum(item.minSize, it) } ?: item.minSize
-                            tile.cell?.rescaled(section.columns, cols)?.let { clampCellSize(it, placementMinimum, item.maxSize, cols) }
+                            tile.cell?.rescaled(section.columns, cols)?.let { clampCellSize(it, item.minSize, item.maxSize, cols) }
                         } else tile.cell
                         cells[item.key] =
                             if (tile is AndroidWidgetTile && item is AndroidWidgetItem) {
@@ -438,7 +437,7 @@ class HomeStore(
                         val bounded = if (tile is AndroidWidgetTile && tile.provider != null) {
                             val dimensions = engine.androidWidgets.providerSize(tile.appWidgetId, Screen.MAIN, layout.geometry?.takeIf { geometry -> geometry.screen == Screen.MAIN })
                             tile.cell?.rescaled(file.columns, cols)?.let {
-                                clampCellSize(it, initialPlacementMinimum(dimensions), dimensions.maximum, cols)
+                                clampCellSize(it, dimensions.minimum, dimensions.maximum, cols)
                             }
                         } else tile.cell
                         cells[key] =

@@ -44,8 +44,6 @@ import dev.omalauncher.ui.DialogFrame
 import dev.omalauncher.ui.Mono
 import dev.omalauncher.ui.Palette
 import dev.omalauncher.ui.TextSize
-import dev.omalauncher.widgets.AndroidWidgets
-import dev.omalauncher.widgets.Screen
 import dev.omalauncher.widgets.WidgetGridGeometry
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -56,7 +54,7 @@ internal data class WidgetPickerEntry(
     val title: String,
     val appName: String,
     val description: String?,
-    val size: Pair<Int, Int>,
+    val sizeLabel: String,
 )
 
 internal fun groupWidgetPickerEntries(entries: List<WidgetPickerEntry>): List<Pair<String, List<WidgetPickerEntry>>> {
@@ -75,30 +73,39 @@ internal fun groupWidgetPickerEntries(entries: List<WidgetPickerEntry>): List<Pa
 internal fun pickerDescription(info: AppWidgetProviderInfo, api: Int, context: android.content.Context): CharSequence? =
     if (api >= Build.VERSION_CODES.S) runCatching { info.loadDescription(context) }.getOrNull()?.takeIf { it.isNotBlank() } else null
 
-internal fun pickerSizeLabel(size: Pair<Int, Int>): String = "${size.first}×${size.second}"
+internal fun pickerCellSize(width: Int, height: Int, geometry: WidgetGridGeometry?): Pair<Int, Int>? {
+    if (width <= 0 || height <= 0) return null
+    val capacity = geometry?.let { if (it.turned) it.rows to it.columns else it.columns to it.rows }
+    if (capacity != null && (width > capacity.first || height > capacity.second)) return null
+    return width to height
+}
+
+internal fun pickerSizeLabel(cells: Pair<Int, Int>?, minWidthDp: Int, minHeightDp: Int): String =
+    cells?.let { "${it.first}×${it.second}" } ?: "${minWidthDp}×${minHeightDp} dp"
 
 @Composable
+@SuppressLint("NewApi")
 internal fun AndroidWidgetPicker(
     providers: List<AppWidgetProviderInfo>,
-    androidWidgets: AndroidWidgets,
-    screen: Screen,
     geometry: WidgetGridGeometry?,
     onSelect: (AppWidgetProviderInfo) -> Unit,
     onDismiss: () -> Unit,
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     val context = LocalContext.current
-    val entries by produceState<List<WidgetPickerEntry>>(emptyList(), providers, screen, geometry) {
+    val entries by produceState<List<WidgetPickerEntry>>(emptyList(), providers, geometry) {
         value = withContext(Dispatchers.IO) {
             providers.mapNotNull { info ->
                 runCatching {
                     val app = context.packageManager.getApplicationInfo(info.provider.packageName, 0)
-                    val cells = androidWidgets.providerSize(info, screen, geometry).target
+                    val targetCells =
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) pickerCellSize(info.targetCellWidth, info.targetCellHeight, geometry)
+                        else null
                     WidgetPickerEntry(
                         info.provider.packageName, info, info.loadLabel(context.packageManager).toString(),
                         context.packageManager.getApplicationLabel(app).toString(),
                         pickerDescription(info, Build.VERSION.SDK_INT, context)?.toString(),
-                        cells,
+                        pickerSizeLabel(targetCells, info.minWidth, info.minHeight),
                     )
                 }.getOrNull()
             }
@@ -174,7 +181,7 @@ private fun WidgetProviderRow(entry: WidgetPickerEntry, onClick: () -> Unit) {
             runCatching { drawable?.toBitmap()?.asImageBitmap() }.getOrNull()
         }
     }
-    val size = pickerSizeLabel(entry.size)
+    val size = entry.sizeLabel
     val a11y = listOfNotNull(entry.title, entry.appName, size, entry.description)
         .joinToString(", ")
     Row(
