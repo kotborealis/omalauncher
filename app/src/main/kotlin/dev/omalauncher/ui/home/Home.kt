@@ -684,9 +684,9 @@ private fun HomeTile(
                 engine.androidWidgets.view(localView.context, item.appWidgetId, androidWidgetColors())
             }
             if (item.provider == null) AndroidWidgetUnavailable(tile.tile(highlighted).fillMaxSize(), R.string.home_widget_unavailable)
+            else if (hostView == null) AndroidWidgetUnavailable(tile.tile(highlighted).fillMaxSize(), R.string.home_widget_unavailable)
             else if (!item.providerSizeReady) AndroidWidgetUnavailable(tile.tile(highlighted).fillMaxSize(), R.string.home_widget_sizing)
             else if (!item.providerSizeFits) AndroidWidgetUnavailable(tile.tile(highlighted).fillMaxSize(), R.string.home_widget_doesnt_fit)
-            else if (hostView == null) AndroidWidgetUnavailable(tile.tile(highlighted).fillMaxSize(), R.string.home_widget_unavailable)
             else AndroidView(
                 factory = { hostView },
                 modifier = tile.tile(highlighted).fillMaxSize().clearFocusOnDetach(hostView),
