@@ -132,8 +132,8 @@ class AndroidWidgets(
         host.startAppWidgetConfigureActivityForResult(activity, appWidgetId, 0, requestCode, null)
     }
     private val manager = AppWidgetManager.getInstance(appContext)
-    fun providerInfo(appWidgetId: Int): AppWidgetProviderInfo? = manager.getAppWidgetInfo(appWidgetId)
     private val legacy = appContext.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
+    fun providerInfo(appWidgetId: Int): AppWidgetProviderInfo? = manager.getAppWidgetInfo(appWidgetId)
     private val sizes = mutableMapOf<Int, Pair<Int, Int>>()
     private var viewOwner: android.app.Activity? = null
     private val pendingIds = mutableSetOf<Int>()

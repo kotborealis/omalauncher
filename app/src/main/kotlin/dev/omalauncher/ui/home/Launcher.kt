@@ -194,6 +194,10 @@ private fun DesktopScreen(
                     state.sharing = spec
                 },
                 removeOwl = { spec -> runtime.widgets.removeWidget(spec) },
+                widgets = { packageName, profile ->
+                    state.closeNow()
+                    state.onAddAndroidWidgetsForApp(packageName, profile)
+                },
             )
         }
 

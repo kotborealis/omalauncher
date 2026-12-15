@@ -444,6 +444,12 @@ fun HomeScreen(
                                 state.sharing = spec
                             }
                         }
+                        if (item is Shortcut && item.component != null) {
+                            EditAction(stringResource(R.string.home_widgets)) {
+                                state.editing = null
+                                state.onAddAndroidWidgetsForApp(item.component.packageName, item.profile)
+                            }
+                        }
                         if (item is AndroidWidgetItem && engine.androidWidgets.providerInfo(item.appWidgetId)?.let {
                                 it.configure != null && it.widgetFeatures and android.appwidget.AppWidgetProviderInfo.WIDGET_FEATURE_RECONFIGURABLE != 0
                             } == true) {

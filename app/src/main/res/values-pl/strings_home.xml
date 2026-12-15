@@ -109,4 +109,5 @@
     <string name="home_widget_unavailable">ten widżet jest niedostępny</string>
     <string name="home_widget_doesnt_fit">Widget nie mieści się w tej siatce</string>
     <string name="home_widget_sizing">Dopasowywanie rozmiaru widżetu…</string>
+    <string name="home_widgets">widżety</string>
 </resources>

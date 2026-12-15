@@ -3,6 +3,8 @@ package dev.omalauncher.ui.home
 import dev.omalauncher.widgets.WidgetSpec
 import dev.omalauncher.widgets.editByVoicePrompt
 import dev.omalauncher.widgets.lang.OwlKind
+import dev.omalauncher.apps.AndroidApp
+import android.content.ComponentName
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -15,6 +17,7 @@ class AppActionsTest {
     private fun handlers(
         edited: MutableList<String>,
         voiced: MutableList<String>,
+        requested: MutableList<Pair<String, Long?>> = mutableListOf(),
     ) = AppHandlers(
         launch = {},
         pin = {},
@@ -26,6 +29,7 @@ class AppActionsTest {
         voice = { voiced += it.name },
         share = {},
         removeOwl = {},
+        widgets = { packageName, profile -> requested += packageName to profile },
     )
 
     @Test fun voiceBesideEditOnlyWhenVoiceCanTalk() {
@@ -47,5 +51,23 @@ class AppActionsTest {
         assertTrue(prompt, prompt.contains("app \"notes\" in /root/.config/omalauncher/widgets/notes.owl"))
         assertTrue(prompt, prompt.contains("owl-check /root/.config/omalauncher/widgets/notes.owl"))
         assertTrue(prompt, prompt.endsWith("What I want changed:"))
+    }
+
+    @Test fun androidAppsOfferWidgetsAction() {
+        val hit = AppHit.Android(AndroidApp("app", ComponentName("example.app", "example.app.Main"), android.os.Process.myUserHandle(), 21L, false))
+        assertTrue("widgets" in hit.actionWords())
+    }
+
+    @Test fun widgetsActionPassesPackageAndProfile() {
+        val hit = AppHit.Android(AndroidApp("app", ComponentName("example.app", "example.app.Main"), android.os.Process.myUserHandle(), 21L, false))
+        val requested = mutableListOf<Pair<String, Long?>>()
+        hit.act("widgets", handlers(mutableListOf(), mutableListOf(), requested))
+        assertEquals(listOf("example.app" to 21L), requested)
+    }
+
+    @Test fun pickerFiltersToRequestedPackageButExcludesLauncher() {
+        assertTrue(widgetPickerPackage("target.app", "target.app", "launcher.app"))
+        assertTrue(!widgetPickerPackage("other.app", "target.app", "launcher.app"))
+        assertTrue(!widgetPickerPackage("launcher.app", null, "launcher.app"))
     }
 }

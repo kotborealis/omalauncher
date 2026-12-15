@@ -128,7 +128,12 @@ class MainActivity : ComponentActivity() {
         state.onAddAndroidWidget = {
             pendingAndroidWidgetPage = state.currentPage
             pendingAndroidWidgetScreen = runtime.widgets.layout.screen
-            showAndroidWidgetPicker()
+            showAndroidWidgetPicker(null, null)
+        }
+        state.onAddAndroidWidgetsForApp = { packageName, profile ->
+            pendingAndroidWidgetPage = state.currentPage
+            pendingAndroidWidgetScreen = runtime.widgets.layout.screen
+            showAndroidWidgetPicker(packageName, profile)
         }
         state.onSelectAndroidWidget = ::bindAndroidWidget
         state.onConfigureAndroidWidget = ::configureAndroidWidget
@@ -306,17 +311,19 @@ class MainActivity : ComponentActivity() {
         super.onSaveInstanceState(outState)
     }
 
-    private fun showAndroidWidgetPicker() {
+    private fun showAndroidWidgetPicker(packageName: String?, profile: Long?) {
         state.androidWidgetProviders = emptyList()
         lifecycleScope.launch {
             val providers = withContext(Dispatchers.IO) {
+                val user = if (profile == null) android.os.Process.myUserHandle()
+                else getSystemService(android.os.UserManager::class.java).getUserForSerialNumber(profile) ?: return@withContext emptyList()
                 runCatching {
                     AppWidgetManager.getInstance(this@MainActivity)
-                        .getInstalledProvidersForProfile(android.os.Process.myUserHandle())
+                        .getInstalledProvidersForProfile(user)
                         .filter {
                             (it.widgetCategory == 0 ||
                                 it.widgetCategory and AppWidgetProviderInfo.WIDGET_CATEGORY_HOME_SCREEN != 0) &&
-                                it.provider.packageName != packageName
+                                widgetPickerPackage(it.provider.packageName, packageName, this@MainActivity.packageName)
                         }
                         .sortedBy { it.loadLabel(packageManager).toString().lowercase() }
                 }.getOrDefault(emptyList())

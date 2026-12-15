@@ -79,4 +79,5 @@
     <string name="home_widget_unavailable">questo widget non è disponibile</string>
     <string name="home_widget_doesnt_fit">Il widget non entra in questa griglia</string>
     <string name="home_widget_sizing">Ridimensionamento del widget…</string>
+    <string name="home_widgets">widget</string>
 </resources>

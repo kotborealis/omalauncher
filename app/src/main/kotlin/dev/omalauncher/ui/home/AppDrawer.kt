@@ -141,6 +141,7 @@ internal class AppHandlers(
     val voice: (WidgetSpec) -> Unit,
     val share: (WidgetSpec) -> Unit,
     val removeOwl: (WidgetSpec) -> Unit,
+    val widgets: (String, Long?) -> Unit,
 )
 
 /** What `android.drawer` and `android.recent` call its kind. */
@@ -165,8 +166,8 @@ internal fun AppHit.actionWords(voice: Boolean = true): List<String> =
     when (this) {
         is AppHit.Linux -> listOf("pin")
         is AppHit.Owl -> listOfNotNull("pin", "edit", if (voice) "voice" else null, "share", "remove")
-        is AppHit.Android -> listOfNotNull("pin", "info", if (app.system) null else "uninstall")
-        is AppHit.Shortcut -> listOf("pin", "remove")
+        is AppHit.Android -> listOfNotNull("pin", "widgets", "info", if (app.system) null else "uninstall")
+        is AppHit.Shortcut -> listOf("pin", "remove", "widgets")
     }
 
 /** A word the app's menu doesn't offer does nothing: widgets call this through `appAction(...)`. */
@@ -188,8 +189,16 @@ internal fun AppHit.act(
         "edit" -> (this as? AppHit.Owl)?.let { handlers.edit(it.spec) }
         "voice" -> (this as? AppHit.Owl)?.let { handlers.voice(it.spec) }
         "share" -> (this as? AppHit.Owl)?.let { handlers.share(it.spec) }
+        "widgets" -> when (this) {
+            is AppHit.Android -> handlers.widgets(app.component.packageName, app.profile)
+            is AppHit.Shortcut -> handlers.widgets(shortcut.ref.packageName, shortcut.profile)
+            else -> {}
+        }
     }
 }
+
+internal fun widgetPickerPackage(packageName: String, selectedPackage: String?, launcherPackage: String): Boolean =
+    packageName != launcherPackage && (selectedPackage == null || packageName == selectedPackage)
 
 internal fun AppHit.icons(runtime: Runtime): Pair<ImageBitmap?, ImageBitmap?> =
     when (this) {

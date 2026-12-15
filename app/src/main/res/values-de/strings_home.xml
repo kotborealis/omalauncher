@@ -78,4 +78,5 @@
     <string name="home_widget_unavailable">dieses widget ist nicht verfügbar</string>
     <string name="home_widget_doesnt_fit">widget passt nicht in dieses raster</string>
     <string name="home_widget_sizing">widget wird angepasst…</string>
+    <string name="home_widgets">widgets</string>
 </resources>

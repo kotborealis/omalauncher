@@ -105,4 +105,5 @@
     <string name="home_widget_unavailable">This widget is unavailable</string>
     <string name="home_widget_doesnt_fit">Widget doesn’t fit this grid</string>
     <string name="home_widget_sizing">Sizing widget…</string>
+    <string name="home_widgets">widgets</string>
 </resources>

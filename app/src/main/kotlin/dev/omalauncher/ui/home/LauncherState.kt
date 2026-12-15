@@ -27,6 +27,8 @@ class LauncherState {
 
     var onAddAndroidWidget: () -> Unit = {}
 
+    var onAddAndroidWidgetsForApp: (String, Long?) -> Unit = { _, _ -> }
+
     var androidWidgetProviders by mutableStateOf<List<AppWidgetProviderInfo>?>(null)
 
     var onSelectAndroidWidget: (AppWidgetProviderInfo) -> Unit = {}
