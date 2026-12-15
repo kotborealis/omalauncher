@@ -299,11 +299,14 @@ class HomeStore(
                         moves += item to page
                         val size = if (item is AndroidWidgetItem) item.size ?: sizeOf(item.key, screen, specs, cols) else sizeOf(item.key, screen, specs, cols)
                         val savedCell = if (tile is AndroidWidgetTile && item is AndroidWidgetItem) {
-                            tile.cell?.rescaled(section.columns, cols)?.let { clampCellSize(it, item.minSize, item.maxSize, cols) }
+                            tile.cell?.rescaled(section.columns, cols)?.let {
+                                if (item.providerSizeReady) clampCellSize(it, item.minSize, item.maxSize, cols) else it
+                            }
                         } else tile.cell
                         cells[item.key] =
                             if (tile is AndroidWidgetTile && item is AndroidWidgetItem) {
-                                cell(savedCell, size, cols, cols, item.resizable, taken, at, problems)
+                                if (tile.cell == null && !item.providerSizeReady) null
+                                else cell(savedCell, size, cols, cols, item.resizable, taken, at, problems)
                             } else {
                                 cell(savedCell, size, section.columns, cols, item.resizable, taken, at, problems)
                             }
@@ -423,7 +426,12 @@ class HomeStore(
                                 } else {
                                     val canonicalRecord = record ?: AndroidWidgetRecord(tile.appWidgetId, provider)
                                     val dimensions = engine.androidWidgets.providerSize(tile.appWidgetId, Screen.MAIN, layout.geometry?.takeIf { geometry -> geometry.screen == Screen.MAIN })
-                                    val item = AndroidWidgetItem(tile.appWidgetId, page, canonicalRecord.provider, dimensions.minimum, dimensions.maximum, dimensions.target, dimensions.resizeMode, dimensions.geometryReady, dimensions.fits)
+                                    val item = AndroidWidgetItem(
+                                        appWidgetId = tile.appWidgetId, page = page, provider = canonicalRecord.provider,
+                                        minSize = dimensions.minimum, resizeMinimum = dimensions.resizeMinimum,
+                                        maxSize = dimensions.maximum, size = dimensions.target, resizeMode = dimensions.resizeMode,
+                                        providerSizeReady = dimensions.geometryReady, providerSizeFits = dimensions.fits,
+                                    )
                                     if (!placed.add(item.key)) {
                                         problems += "$at: Android widget ${tile.appWidgetId} is on home already; left out here"
                                         return@forEachIndexed
@@ -438,11 +446,13 @@ class HomeStore(
                         val bounded = if (tile is AndroidWidgetTile && tile.provider != null) {
                             val dimensions = engine.androidWidgets.providerSize(tile.appWidgetId, Screen.MAIN, layout.geometry?.takeIf { geometry -> geometry.screen == Screen.MAIN })
                             tile.cell?.rescaled(file.columns, cols)?.let {
-                                clampCellSize(it, dimensions.minimum, dimensions.maximum, cols)
+                                if (dimensions.geometryReady) clampCellSize(it, dimensions.minimum, dimensions.maximum, cols) else it
                             }
                         } else tile.cell
                         cells[key] =
-                            if (tile is AndroidWidgetTile) {
+                            if (tile is AndroidWidgetTile && tile.cell == null && !engine.androidWidgets.providerSize(tile.appWidgetId, Screen.MAIN, layout.geometry?.takeIf { it.screen == Screen.MAIN }).geometryReady) {
+                                null
+                            } else if (tile is AndroidWidgetTile) {
                                 cell(bounded, size, cols, cols, true, taken, at, problems)
                             } else {
                                 cell(bounded, size, file.columns, cols, tile is WidgetTile, taken, at, problems)

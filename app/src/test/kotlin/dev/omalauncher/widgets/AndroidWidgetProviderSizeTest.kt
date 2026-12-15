@@ -25,9 +25,10 @@ class AndroidWidgetProviderSizeTest {
         assertEquals(3 to 3, actual.maximum)
     }
 
-    @Test fun targetCellsDetermineInitialSizeEvenWhenResizeMinimumIsLarger() {
+    @Test fun resizeMinimumIsIndependentOfSmallerInitialTarget() {
         val actual = size(targetW = 2, targetH = 2, resizeMinW = 180, resizeMinH = 300)
         assertEquals(2 to 2, actual.minimum)
+        assertEquals(2 to 4, actual.resizeMinimum)
         assertEquals(2 to 2, actual.target)
         assertTrue(actual.fits)
     }

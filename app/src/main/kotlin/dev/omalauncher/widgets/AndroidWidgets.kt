@@ -28,6 +28,7 @@ data class AndroidWidgetCellSize(
     val resizeMode: Int = AppWidgetProviderInfo.RESIZE_BOTH,
     val geometryReady: Boolean = true,
     val fits: Boolean = true,
+    val resizeMinimum: Pair<Int, Int> = minimum,
 )
 
 internal fun allowedResizeDimensions(resizeMode: Int): Pair<Boolean, Boolean> =
@@ -62,32 +63,34 @@ internal fun providerCellSize(
         it.screen == screen && it.cellWidthPx > 0 && it.cellHeightPx > 0 && it.columns > 0 && it.rows > 0 &&
             it.availableWidthPx > 0 && it.availableHeightPx > 0
     }
-        ?: return AndroidWidgetCellSize(1 to 1, 1 to 1, 1 to 1, resizeMode, geometryReady = false)
+        ?: return AndroidWidgetCellSize(1 to 1, 1 to 1, 1 to 1, resizeMode, geometryReady = false, resizeMinimum = 1 to 1)
     fun widthCells(px: Int) = kotlin.math.ceil((px.coerceAtLeast(0) + g.gapPx) / g.cellWidthPx).toInt().coerceAtLeast(1)
     fun heightCells(px: Int) = kotlin.math.ceil((px.coerceAtLeast(0) + g.gapPx) / g.cellHeightPx).toInt().coerceAtLeast(1)
     fun physical(w: Int, h: Int) = if (turned) h to w else w to h
-    val minWidth = if (minResizeWidthPx > 0) minResizeWidthPx else minWidthPx
-    val minHeight = if (minResizeHeightPx > 0) minResizeHeightPx else minHeightPx
-    val rawMin = physical(widthCells(minWidth), heightCells(minHeight))
+    val resizeWidth = if (minResizeWidthPx > 0) minResizeWidthPx else minWidthPx
+    val resizeHeight = if (minResizeHeightPx > 0) minResizeHeightPx else minHeightPx
+    val rawResizeMinimum = physical(widthCells(resizeWidth), heightCells(resizeHeight))
     val columns = g.columns
     val rows = g.rows
     val physicalCapacity = if (turned) rows to columns else columns to rows
     val targetWidth = targetCellWidth?.takeIf { it in 1..physicalCapacity.first } ?: widthCells(minWidthPx)
     val targetHeight = targetCellHeight?.takeIf { it in 1..physicalCapacity.second } ?: heightCells(minHeightPx)
     val target = physical(targetWidth, targetHeight).let { it.first.coerceIn(1, columns) to it.second.coerceIn(1, rows) }
-    val minimum = rawMin.first.coerceAtMost(target.first) to rawMin.second.coerceAtMost(target.second)
+    val minimum = rawResizeMinimum.first.coerceIn(1, columns).coerceAtMost(target.first) to
+        rawResizeMinimum.second.coerceIn(1, rows).coerceAtMost(target.second)
+    val resizeMinimum = rawResizeMinimum.first.coerceIn(1, columns) to rawResizeMinimum.second.coerceIn(1, rows)
     val rawMaximum =
         physical(
             if (maxResizeWidthPx > 0) widthCells(maxResizeWidthPx) else physicalCapacity.first,
             if (maxResizeHeightPx > 0) heightCells(maxResizeHeightPx) else physicalCapacity.second,
         )
     val maximum = rawMaximum.let {
-        it.first.coerceIn(minimum.first, columns) to it.second.coerceIn(minimum.second, rows)
+        it.first.coerceIn(resizeMinimum.first, columns) to it.second.coerceIn(resizeMinimum.second, rows)
     }
     val boundedTarget = target.let {
-        it.first.coerceIn(minimum.first, maximum.first) to it.second.coerceIn(minimum.second, maximum.second)
+        it.first.coerceIn(1, maximum.first) to it.second.coerceIn(1, maximum.second)
     }
-    return AndroidWidgetCellSize(minimum, boundedTarget, maximum, resizeMode, true, true)
+    return AndroidWidgetCellSize(minimum, boundedTarget, maximum, resizeMode, true, true, resizeMinimum)
 }
 
 internal fun appWidgetIdsToDelete(
@@ -256,7 +259,7 @@ class AndroidWidgets(
     }
 
     fun providerSize(appWidgetId: Int, screen: Screen, geometry: WidgetGridGeometry?): AndroidWidgetCellSize {
-        val info = manager.getAppWidgetInfo(appWidgetId) ?: return AndroidWidgetCellSize(1 to 1, 1 to 1, 1 to 1, geometryReady = false)
+        val info = manager.getAppWidgetInfo(appWidgetId) ?: return AndroidWidgetCellSize(1 to 1, 1 to 1, 1 to 1, geometryReady = false, resizeMinimum = 1 to 1)
         return providerSize(info, screen, geometry)
     }
 

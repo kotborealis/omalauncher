@@ -137,7 +137,7 @@ class HomeFileTest {
 
     @Test fun usesProviderResizeMinimumsAndClampsTargetToMaximum() {
         assertEquals(
-            AndroidWidgetCellSize(2 to 2, 4 to 4, 4 to 4),
+            AndroidWidgetCellSize(2 to 2, 4 to 4, 4 to 4, resizeMinimum = 2 to 2),
             providerCellSize(
                 geometry = WidgetGridGeometry(72f, 72f, 8, 432, 432, 6, 6, Screen.MAIN, false),
                 screen = Screen.MAIN,
@@ -196,7 +196,7 @@ class HomeFileTest {
 
     @Test fun fallsBackToProviderMinimumWhenResizeBoundsAreAbsent() {
         assertEquals(
-            AndroidWidgetCellSize(3 to 3, 3 to 3, 6 to 6),
+            AndroidWidgetCellSize(3 to 3, 3 to 3, 6 to 6, resizeMinimum = 3 to 3),
             providerCellSize(
                 geometry = WidgetGridGeometry(72f, 72f, 8, 432, 432, 6, 6, Screen.MAIN, false),
                 screen = Screen.MAIN,

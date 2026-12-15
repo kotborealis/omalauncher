@@ -337,7 +337,7 @@ internal fun HomeGrid(
                     val placedBottom = layout.cell(item.key)?.let { if (item.resizable) it.bottom else it.y + 1 } ?: 0
                     val providerMinBottom =
                         if (item is dev.omalauncher.widgets.AndroidWidgetItem && item.providerSizeReady && item.providerSizeFits) {
-                            item.minSize.second
+                            item.resizeMinimum.second
                         } else {
                             0
                         }
@@ -652,8 +652,9 @@ internal fun HomeGrid(
                                     edges.any -> {
                                         val others = placed.filter { it.first.key != item.key }.map { it.second }
                                         trackUntilUp(down.id) { position ->
-                                            val minW = item.minSize.first.coerceAtMost(g.cols)
-                                            val minH = item.minSize.second
+                                            val resizeMinimum = (item as? dev.omalauncher.widgets.AndroidWidgetItem)?.resizeMinimum ?: item.minSize
+                                            val minW = resizeMinimum.first.coerceAtMost(g.cols)
+                                            val minH = resizeMinimum.second
                                             val p = g.local(position, selSide)
                                             val resizeHorizontal = edges.left || edges.right
                                             val resizeVertical = edges.top || edges.bottom
@@ -661,7 +662,7 @@ internal fun HomeGrid(
                                             val x1 = if (resizeHorizontal && edges.right) g.colLine(p).coerceAtLeast(cell.x + minW) else cell.right
                                             val y0 = if (resizeVertical && edges.top) g.rowLine(p).coerceAtMost(cell.bottom - minH) else cell.y
                                             val y1 = if (resizeVertical && edges.bottom) g.rowLine(p).coerceAtLeast(cell.y + minH) else cell.bottom
-                                             val next = clampResize(cell, Cell(x0, y0, x1 - x0, y1 - y0), item.minSize, item.maxSize, g.cols, g.rows)
+                                            val next = clampResize(cell, Cell(x0, y0, x1 - x0, y1 - y0), resizeMinimum, item.maxSize, g.cols, g.rows)
                                             if (others.none { it.overlaps(next) }) layout.set(item.key, next)
                                         }
                                         layout.save()

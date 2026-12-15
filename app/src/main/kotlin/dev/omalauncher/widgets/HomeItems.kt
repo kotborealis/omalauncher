@@ -41,6 +41,7 @@ data class AndroidWidgetItem(
     override val page: Int = 1,
     val provider: ComponentName? = null,
     override val minSize: Pair<Int, Int> = 1 to 1,
+    val resizeMinimum: Pair<Int, Int> = minSize,
     override val maxSize: Pair<Int, Int>? = null,
     override val size: Pair<Int, Int>? = null,
     val resizeMode: Int = android.appwidget.AppWidgetProviderInfo.RESIZE_BOTH,
