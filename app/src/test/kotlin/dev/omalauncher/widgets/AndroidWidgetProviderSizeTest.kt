@@ -25,12 +25,26 @@ class AndroidWidgetProviderSizeTest {
         assertEquals(3 to 3, actual.maximum)
     }
 
-    @Test fun resizeMinimumIsIndependentOfSmallerInitialTarget() {
+    @Test fun initialTargetHonorsResizeMinimum() {
         val actual = size(targetW = 2, targetH = 2, resizeMinW = 180, resizeMinH = 300)
-        assertEquals(2 to 2, actual.minimum)
+        assertEquals(2 to 4, actual.minimum)
         assertEquals(2 to 4, actual.resizeMinimum)
-        assertEquals(2 to 2, actual.target)
+        assertEquals(2 to 4, actual.target)
         assertTrue(actual.fits)
+    }
+
+    @Test fun denseGridBoundsInitialTargetToPhysicalResizeMinimum() {
+        val dense = WidgetGridGeometry(30f, 30f, 6, 432, 432, 12, 12, Screen.MAIN, false)
+        val actual = size(g = dense, resizeMinW = 110, resizeMinH = 40, targetW = 2, targetH = 1)
+        assertEquals(4 to 2, actual.minimum)
+        assertEquals(4 to 2, actual.resizeMinimum)
+        assertEquals(4 to 2, actual.target)
+    }
+
+    @Test fun targetRemainsTwoByOneWhenResizeMinimumFits() {
+        val actual = size(resizeMinW = 110, resizeMinH = 40, targetW = 2, targetH = 1)
+        assertEquals(2 to 1, actual.minimum)
+        assertEquals(2 to 1, actual.target)
     }
 
     @Test fun outOfGridTargetCellsFallBackToProviderDimensions() {

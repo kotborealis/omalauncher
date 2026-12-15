@@ -76,8 +76,6 @@ internal fun providerCellSize(
     val targetWidth = targetCellWidth?.takeIf { it in 1..physicalCapacity.first } ?: widthCells(minWidthPx)
     val targetHeight = targetCellHeight?.takeIf { it in 1..physicalCapacity.second } ?: heightCells(minHeightPx)
     val target = physical(targetWidth, targetHeight).let { it.first.coerceIn(1, columns) to it.second.coerceIn(1, rows) }
-    val minimum = rawResizeMinimum.first.coerceIn(1, columns).coerceAtMost(target.first) to
-        rawResizeMinimum.second.coerceIn(1, rows).coerceAtMost(target.second)
     val resizeMinimum = rawResizeMinimum.first.coerceIn(1, columns) to rawResizeMinimum.second.coerceIn(1, rows)
     val rawMaximum =
         physical(
@@ -87,8 +85,10 @@ internal fun providerCellSize(
     val maximum = rawMaximum.let {
         it.first.coerceIn(resizeMinimum.first, columns) to it.second.coerceIn(resizeMinimum.second, rows)
     }
+    val minimum = resizeMinimum.first.coerceAtMost(maximum.first) to
+        resizeMinimum.second.coerceAtMost(maximum.second)
     val boundedTarget = target.let {
-        it.first.coerceIn(1, maximum.first) to it.second.coerceIn(1, maximum.second)
+        it.first.coerceIn(minimum.first, maximum.first) to it.second.coerceIn(minimum.second, maximum.second)
     }
     return AndroidWidgetCellSize(minimum, boundedTarget, maximum, resizeMode, true, true, resizeMinimum)
 }
