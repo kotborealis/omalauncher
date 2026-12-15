@@ -190,12 +190,18 @@ internal fun AppHit.act(
         "voice" -> (this as? AppHit.Owl)?.let { handlers.voice(it.spec) }
         "share" -> (this as? AppHit.Owl)?.let { handlers.share(it.spec) }
         "widgets" -> when (this) {
-            is AppHit.Android -> handlers.widgets(app.component.packageName, app.profile)
-            is AppHit.Shortcut -> handlers.widgets(shortcut.ref.packageName, shortcut.profile)
+            is AppHit.Android -> requestWidgetPicker(app.component.packageName, app.profile, handlers.widgets)
+            is AppHit.Shortcut -> requestWidgetPicker(shortcut.ref.packageName, shortcut.profile, handlers.widgets)
             else -> {}
         }
     }
 }
+
+internal fun requestWidgetPicker(
+    packageName: String,
+    profile: Long?,
+    handler: (String, Long?) -> Unit,
+) = handler(packageName, profile)
 
 internal fun widgetPickerPackage(packageName: String, selectedPackage: String?, launcherPackage: String): Boolean =
     packageName != launcherPackage && (selectedPackage == null || packageName == selectedPackage)
