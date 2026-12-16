@@ -337,7 +337,7 @@ internal fun HomeGrid(
                     val placedBottom = layout.cell(item.key)?.let { if (item.resizable) it.bottom else it.y + 1 } ?: 0
                     val providerMinBottom =
                         if (item is dev.omalauncher.widgets.AndroidWidgetItem && item.providerSizeReady && item.providerSizeFits) {
-                            item.resizeMinimum.second
+                            item.minSize.second
                         } else {
                             0
                         }
@@ -652,7 +652,7 @@ internal fun HomeGrid(
                                     edges.any -> {
                                         val others = placed.filter { it.first.key != item.key }.map { it.second }
                                         trackUntilUp(down.id) { position ->
-                                            val resizeMinimum = (item as? dev.omalauncher.widgets.AndroidWidgetItem)?.resizeMinimum ?: item.minSize
+                                            val resizeMinimum = if (item is dev.omalauncher.widgets.AndroidWidgetItem) 1 to 1 else item.minSize
                                             val minW = resizeMinimum.first.coerceAtMost(g.cols)
                                             val minH = resizeMinimum.second
                                             val p = g.local(position, selSide)

@@ -135,17 +135,15 @@ class HomeFileTest {
         )
     }
 
-    @Test fun usesProviderResizeMinimumsAndClampsTargetToMaximum() {
+    @Test fun ignoresProviderResizeMinimumAndClampsTargetToMaximum() {
         assertEquals(
-            AndroidWidgetCellSize(2 to 2, 4 to 4, 4 to 4, resizeMinimum = 2 to 2),
+            AndroidWidgetCellSize(1 to 1, 4 to 4, 4 to 4),
             providerCellSize(
                 geometry = WidgetGridGeometry(72f, 72f, 8, 432, 432, 6, 6, Screen.MAIN, false),
                 screen = Screen.MAIN,
                 turned = false,
                 minWidthPx = 152,
                 minHeightPx = 152,
-                minResizeWidthPx = 80,
-                minResizeHeightPx = 80,
                 targetCellWidth = 5,
                 targetCellHeight = 5,
                 maxResizeWidthPx = 224,
@@ -162,8 +160,6 @@ class HomeFileTest {
                 turned = false,
                 minWidthPx = (152 * density).toInt(),
                 minHeightPx = (152 * density).toInt(),
-                minResizeWidthPx = 0,
-                minResizeHeightPx = 0,
                 targetCellWidth = null,
                 targetCellHeight = null,
                 maxResizeWidthPx = 0,
@@ -182,8 +178,6 @@ class HomeFileTest {
                 turned = false,
                 minWidthPx = (152 * density).toInt(),
                 minHeightPx = (80 * density).toInt(),
-                minResizeWidthPx = 0,
-                minResizeHeightPx = 0,
                 targetCellWidth = 3,
                 targetCellHeight = 2,
                 maxResizeWidthPx = 0,
@@ -194,17 +188,15 @@ class HomeFileTest {
         assertEquals(3 to 2, sizeAtDensity(2f).target)
     }
 
-    @Test fun fallsBackToProviderMinimumWhenResizeBoundsAreAbsent() {
+    @Test fun usesProviderMinimumForInitialTargetWhenResizeBoundsAreAbsent() {
         assertEquals(
-            AndroidWidgetCellSize(3 to 3, 3 to 3, 6 to 6, resizeMinimum = 3 to 3),
+            AndroidWidgetCellSize(1 to 1, 3 to 3, 6 to 6),
             providerCellSize(
                 geometry = WidgetGridGeometry(72f, 72f, 8, 432, 432, 6, 6, Screen.MAIN, false),
                 screen = Screen.MAIN,
                 turned = false,
                 minWidthPx = 152,
                 minHeightPx = 152,
-                minResizeWidthPx = 0,
-                minResizeHeightPx = 0,
                 targetCellWidth = null,
                 targetCellHeight = null,
                 maxResizeWidthPx = 0,

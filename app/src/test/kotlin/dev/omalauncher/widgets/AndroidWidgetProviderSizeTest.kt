@@ -8,15 +8,15 @@ class AndroidWidgetProviderSizeTest {
 
     private fun size(g: WidgetGridGeometry? = geometry, screen: Screen = Screen.MAIN, turned: Boolean = false,
                      minW: Int = 0, minH: Int = 0, targetW: Int? = null, targetH: Int? = null,
-                     resizeMinW: Int = 0, resizeMinH: Int = 0, maxW: Int = 0, maxH: Int = 0) =
-        providerCellSize(g, screen, turned, minW, minH, resizeMinW, resizeMinH, targetW, targetH, maxW, maxH)
+                      maxW: Int = 0, maxH: Int = 0) =
+        providerCellSize(g, screen, turned, minW, minH, targetW, targetH, maxW, maxH)
 
     @Test fun physicalCeilGapAndUnequalAxes() {
-        assertEquals(2 to 3, size(minW = 180, minH = 151).minimum)
+        assertEquals(2 to 3, size(minW = 180, minH = 151).target)
     }
 
     @Test fun turnedMapsPhysicalAxesToLogicalAxes() {
-        assertEquals(3 to 2, size(turned = true, minW = 180, minH = 151).minimum)
+        assertEquals(3 to 2, size(turned = true, minW = 180, minH = 151).target)
     }
 
     @Test fun targetsAndMaximaRespectBounds() {
@@ -25,25 +25,17 @@ class AndroidWidgetProviderSizeTest {
         assertEquals(3 to 3, actual.maximum)
     }
 
-    @Test fun initialTargetHonorsResizeMinimum() {
-        val actual = size(targetW = 2, targetH = 2, resizeMinW = 180, resizeMinH = 300)
-        assertEquals(2 to 4, actual.minimum)
-        assertEquals(2 to 4, actual.resizeMinimum)
-        assertEquals(2 to 4, actual.target)
+    @Test fun minimumResizeIsOneByOneAndInitialTargetIsPreserved() {
+        val actual = size(targetW = 2, targetH = 2)
+        assertEquals(1 to 1, actual.minimum)
+        assertEquals(2 to 2, actual.target)
         assertTrue(actual.fits)
     }
 
-    @Test fun denseGridBoundsInitialTargetToPhysicalResizeMinimum() {
+    @Test fun denseGridKeepsTwoByOneTarget() {
         val dense = WidgetGridGeometry(30f, 30f, 6, 432, 432, 12, 12, Screen.MAIN, false)
-        val actual = size(g = dense, resizeMinW = 110, resizeMinH = 40, targetW = 2, targetH = 1)
-        assertEquals(4 to 2, actual.minimum)
-        assertEquals(4 to 2, actual.resizeMinimum)
-        assertEquals(4 to 2, actual.target)
-    }
-
-    @Test fun targetRemainsTwoByOneWhenResizeMinimumFits() {
-        val actual = size(resizeMinW = 110, resizeMinH = 40, targetW = 2, targetH = 1)
-        assertEquals(2 to 1, actual.minimum)
+        val actual = size(g = dense, targetW = 2, targetH = 1)
+        assertEquals(1 to 1, actual.minimum)
         assertEquals(2 to 1, actual.target)
     }
 
@@ -67,14 +59,14 @@ class AndroidWidgetProviderSizeTest {
 
     @Test fun oversizedMinimumIsBoundedToAvailableColumnsAndRows() {
         val actual = size(minW = 900, minH = 500)
-        assertEquals(5 to 5, actual.minimum)
+        assertEquals(5 to 5, actual.target)
         assertTrue(actual.fits)
     }
 
     @Test fun minimumAtPhysicalGridBoundaryFits() {
         val exactGrid = geometry.copy(cellWidthPx = 102f, cellHeightPx = 82f)
         val actual = size(g = exactGrid, minW = 500, minH = 400)
-        assertEquals(5 to 5, actual.minimum)
+        assertEquals(5 to 5, actual.target)
         assertTrue(actual.fits)
     }
 

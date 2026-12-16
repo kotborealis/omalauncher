@@ -499,7 +499,6 @@ class WidgetEngine(
                 page = layout.pageOn("android-widget:$id", 1, screen),
                 provider = record?.provider ?: tile?.provider?.let(android.content.ComponentName::unflattenFromString),
                 minSize = size.minimum.takeIf { size.geometryReady } ?: (1 to 1),
-                resizeMinimum = size.resizeMinimum.takeIf { size.geometryReady } ?: (1 to 1),
                 maxSize = size.maximum,
                 size = size.target,
                 resizeMode = size.resizeMode,

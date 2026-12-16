@@ -428,7 +428,7 @@ class HomeStore(
                                     val dimensions = engine.androidWidgets.providerSize(tile.appWidgetId, Screen.MAIN, layout.geometry?.takeIf { geometry -> geometry.screen == Screen.MAIN })
                                     val item = AndroidWidgetItem(
                                         appWidgetId = tile.appWidgetId, page = page, provider = canonicalRecord.provider,
-                                        minSize = dimensions.minimum, resizeMinimum = dimensions.resizeMinimum,
+                                        minSize = dimensions.minimum,
                                         maxSize = dimensions.maximum, size = dimensions.target, resizeMode = dimensions.resizeMode,
                                         providerSizeReady = dimensions.geometryReady, providerSizeFits = dimensions.fits,
                                     )
