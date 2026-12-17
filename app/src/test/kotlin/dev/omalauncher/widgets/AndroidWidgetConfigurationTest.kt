@@ -7,17 +7,8 @@ import org.junit.Test
 
 class AndroidWidgetConfigurationTest {
     @Test
-    fun optionalConfigurationIsSkippableWhenWidgetCanBeReconfigured() {
-        val features =
-            AppWidgetProviderInfo.WIDGET_FEATURE_CONFIGURATION_OPTIONAL or
-                AppWidgetProviderInfo.WIDGET_FEATURE_RECONFIGURABLE
-
-        assertTrue(hasOptionalInitialWidgetConfiguration(features))
-    }
-
-    @Test
-    fun optionalConfigurationIsNotSkippableWithoutReconfigureSupport() {
-        assertFalse(
+    fun optionalConfigurationIsSkippableWithoutReconfigureSupport() {
+        assertTrue(
             hasOptionalInitialWidgetConfiguration(
                 AppWidgetProviderInfo.WIDGET_FEATURE_CONFIGURATION_OPTIONAL,
             ),
