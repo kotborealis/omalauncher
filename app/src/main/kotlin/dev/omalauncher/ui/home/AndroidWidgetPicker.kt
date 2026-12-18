@@ -1,6 +1,7 @@
 package dev.omalauncher.ui.home
 
 import android.appwidget.AppWidgetProviderInfo
+import android.content.pm.LauncherApps
 import android.annotation.SuppressLint
 import android.os.Build
 import androidx.core.graphics.drawable.toBitmap
@@ -91,17 +92,18 @@ internal fun AndroidWidgetPicker(
     val context = LocalContext.current
     val entries by produceState<List<WidgetPickerEntry>>(emptyList(), providers, screen, geometry) {
         value = withContext(Dispatchers.IO) {
-            providers.mapNotNull { info ->
-                runCatching {
-                    val app = context.packageManager.getApplicationInfo(info.provider.packageName, 0)
-                    val size = androidWidgets.providerSize(info, screen, geometry).target
-                    WidgetPickerEntry(
-                        info.provider.packageName, info, info.loadLabel(context.packageManager).toString(),
-                        context.packageManager.getApplicationLabel(app).toString(),
-                        pickerDescription(info, Build.VERSION.SDK_INT, context)?.toString(),
-                        size,
-                    )
-                }.getOrNull()
+            val launcherApps = context.getSystemService(LauncherApps::class.java)
+            providers.map { info ->
+                val packageName = info.provider.packageName
+                val appName = runCatching {
+                    launcherApps.getApplicationInfo(packageName, 0, info.profile).loadLabel(context.packageManager).toString()
+                }.getOrDefault(packageName)
+                val title = runCatching { info.loadLabel(context.packageManager).toString() }.getOrDefault(appName)
+                WidgetPickerEntry(
+                    packageName, info, title, appName,
+                    pickerDescription(info, Build.VERSION.SDK_INT, context)?.toString(),
+                    androidWidgets.providerSize(info, screen, geometry).target,
+                )
             }
         }
     }
@@ -132,7 +134,7 @@ internal fun AndroidWidgetPicker(
             groups.forEach { (packageName, appEntries) ->
                 val appName = appEntries.first().appName
                 item(key = "app:$packageName") {
-                    AppGroupHeader(appName, packageName)
+                    AppGroupHeader(appName, appEntries.first().info)
                 }
                 items(appEntries, key = { it.info.provider.flattenToString() }) { entry ->
                     WidgetProviderRow(entry) { onSelect(entry.info) }
@@ -146,12 +148,14 @@ internal fun AndroidWidgetPicker(
 }
 
 @Composable
-private fun AppGroupHeader(appName: String, packageName: String) {
+private fun AppGroupHeader(appName: String, info: AppWidgetProviderInfo) {
     val context = LocalContext.current
-    val bitmap by produceState<ImageBitmap?>(null, packageName) {
+    val bitmap by produceState<ImageBitmap?>(null, info.provider.packageName, info.profile) {
         value = withContext(Dispatchers.IO) {
             runCatching {
-                context.packageManager.getApplicationIcon(packageName).toBitmap().asImageBitmap()
+                context.getSystemService(LauncherApps::class.java)
+                    .getApplicationInfo(info.provider.packageName, 0, info.profile)
+                    .loadIcon(context.packageManager).toBitmap().asImageBitmap()
             }.getOrNull()
         }
     }

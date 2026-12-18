@@ -39,9 +39,9 @@ internal fun hasOptionalInitialWidgetConfiguration(widgetFeatures: Int): Boolean
 
 internal fun shouldSaveConfiguredWidget(
     resultCode: Int,
-    providerPackage: String?,
-    actualProviderPackage: String?,
-): Boolean = resultCode == Activity.RESULT_OK
+    selectedProvider: String?,
+    actualProvider: String?,
+): Boolean = resultCode == Activity.RESULT_OK && selectedProvider != null && selectedProvider == actualProvider
 
 internal fun providerCellSize(
     geometry: WidgetGridGeometry?,

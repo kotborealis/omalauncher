@@ -14,6 +14,14 @@ class AndroidWidgetRemovalTest {
     }
 
     @Test
+    fun successfulConfigurationRequiresTheSelectedProviderComponent() {
+        assertEquals(false, shouldSaveConfiguredWidget(Activity.RESULT_OK, "example.provider/.First", "example.provider/.Second"))
+        assertEquals(false, shouldSaveConfiguredWidget(Activity.RESULT_OK, "example.provider/.First", null))
+        assertEquals(false, shouldSaveConfiguredWidget(Activity.RESULT_OK, null, null))
+        assertEquals(true, shouldSaveConfiguredWidget(Activity.RESULT_OK, "example.provider/.First", "example.provider/.First"))
+    }
+
+    @Test
     fun liveProviderBindingAlwaysPreservesId() {
         assertEquals(false, confirmedUninstalled("example.provider", false))
         assertEquals(false, confirmedUninstalled("example.other", false))
