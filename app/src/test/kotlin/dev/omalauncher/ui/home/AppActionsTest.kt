@@ -27,6 +27,7 @@ class AppActionsTest {
         share = {},
         removeOwl = {},
         widgets = { _, _ -> },
+        hasWidgets = { _, _ -> false },
     )
 
     @Test fun voiceBesideEditOnlyWhenVoiceCanTalk() {
@@ -56,6 +57,13 @@ class AppActionsTest {
             requested += packageName to profile
         }
         assertEquals(listOf("example.app" to 21L), requested)
+    }
+
+    @Test fun androidAppsOfferWidgetsOnlyWhenProvidersExist() {
+        assertEquals(listOf("pin", "info", "uninstall"), androidAppActionWords(system = false, widgets = false))
+        assertEquals(listOf("pin", "widgets", "info", "uninstall"), androidAppActionWords(system = false, widgets = true))
+        assertEquals(listOf("pin", "info"), androidAppActionWords(system = true, widgets = false))
+        assertEquals(listOf("pin", "widgets", "info"), androidAppActionWords(system = true, widgets = true))
     }
 
     @Test fun pickerFiltersToRequestedPackageButExcludesLauncher() {

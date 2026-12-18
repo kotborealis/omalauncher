@@ -444,7 +444,7 @@ fun HomeScreen(
                                 state.sharing = spec
                             }
                         }
-                        if (item is Shortcut && item.component != null) {
+                        if (item is Shortcut && item.component != null && engine.androidWidgets.hasProviders(item.component.packageName, item.profile)) {
                             EditAction(stringResource(R.string.home_widgets)) {
                                 state.editing = null
                                 state.onAddAndroidWidgetsForApp(item.component.packageName, item.profile)

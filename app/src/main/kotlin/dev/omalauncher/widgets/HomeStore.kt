@@ -411,8 +411,7 @@ class HomeStore(
                             is AndroidWidgetTile -> {
                                 val record = engine.androidWidgets.records.firstOrNull { it.appWidgetId == tile.appWidgetId }
                                 val provider = tile.provider?.let(ComponentName::unflattenFromString) ?: record?.provider
-                                val available = provider != null && engine.androidWidgets.registerFromLayout(tile.appWidgetId, provider)
-                                if (!available) problems += "$at: Android widget ${tile.appWidgetId} isn't available; kept as a placeholder"
+                                if (provider != null) engine.androidWidgets.registerFromLayout(tile.appWidgetId, provider)
                                 if (provider == null) {
                                     problems += "$at: Android widget ${tile.appWidgetId} has no provider identity; kept in the saved layout"
                                     val item = AndroidWidgetItem(tile.appWidgetId, page, null, providerSizeReady = false, providerSizeFits = false)

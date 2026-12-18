@@ -11,9 +11,16 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.os.Build
 import android.os.Bundle
+import android.os.Process
+import android.os.UserManager
 import android.util.SizeF
 import android.util.SparseIntArray
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 data class AndroidWidgetRecord(
     val appWidgetId: Int,
@@ -123,6 +130,27 @@ class AndroidWidgets(
         host.startAppWidgetConfigureActivityForResult(activity, appWidgetId, 0, requestCode, null)
     }
     private val manager = AppWidgetManager.getInstance(appContext)
+    private val users = appContext.getSystemService(UserManager::class.java)
+    private var widgetApps by mutableStateOf<Map<Long?, Set<String>>>(emptyMap())
+
+    fun hasProviders(packageName: String, profile: Long?): Boolean = widgetApps[profile]?.contains(packageName) == true
+
+    @androidx.annotation.WorkerThread
+    fun installedHomeProviders(profile: Long?): List<AppWidgetProviderInfo> = runCatching {
+        val user = if (profile == null) Process.myUserHandle() else users.getUserForSerialNumber(profile)
+        if (user == null) emptyList() else manager.getInstalledProvidersForProfile(user).filter {
+            it.provider.packageName != appContext.packageName &&
+                (it.widgetCategory == 0 || it.widgetCategory and AppWidgetProviderInfo.WIDGET_CATEGORY_HOME_SCREEN != 0)
+        }
+    }.getOrDefault(emptyList())
+
+    suspend fun refreshWidgetApps() {
+        widgetApps = withContext(Dispatchers.IO) {
+            val profiles = users.userProfiles.map { if (it == Process.myUserHandle()) null else users.getSerialNumberForUser(it) }
+            profiles.associateWith { profile -> installedHomeProviders(profile).map { it.provider.packageName }.toSet() }
+        }
+    }
+
     private val legacy = appContext.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
     fun providerInfo(appWidgetId: Int): AppWidgetProviderInfo? = manager.getAppWidgetInfo(appWidgetId)
     private val sizes = mutableMapOf<Int, Pair<Int, Int>>()

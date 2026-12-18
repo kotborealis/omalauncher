@@ -142,6 +142,7 @@ internal class AppHandlers(
     val share: (WidgetSpec) -> Unit,
     val removeOwl: (WidgetSpec) -> Unit,
     val widgets: (String, Long?) -> Unit,
+    val hasWidgets: (String, Long?) -> Boolean,
 )
 
 /** What `android.drawer` and `android.recent` call its kind. */
@@ -162,12 +163,21 @@ internal val AppHit.profileKind: String?
             else -> null
         }
 
-internal fun AppHit.actionWords(voice: Boolean = true): List<String> =
+internal fun AppHit.hasWidgets(available: (String, Long?) -> Boolean): Boolean = when (this) {
+    is AppHit.Android -> available(app.component.packageName, app.profile)
+    is AppHit.Shortcut -> available(shortcut.ref.packageName, shortcut.profile)
+    else -> false
+}
+
+internal fun androidAppActionWords(system: Boolean, widgets: Boolean): List<String> =
+    listOfNotNull("pin", if (widgets) "widgets" else null, "info", if (system) null else "uninstall")
+
+internal fun AppHit.actionWords(voice: Boolean = true, widgets: Boolean = false): List<String> =
     when (this) {
         is AppHit.Linux -> listOf("pin")
         is AppHit.Owl -> listOfNotNull("pin", "edit", if (voice) "voice" else null, "share", "remove")
-        is AppHit.Android -> listOfNotNull("pin", "widgets", "info", if (app.system) null else "uninstall")
-        is AppHit.Shortcut -> listOf("pin", "remove", "widgets")
+        is AppHit.Android -> androidAppActionWords(app.system, widgets)
+        is AppHit.Shortcut -> listOfNotNull("pin", "remove", if (widgets) "widgets" else null)
     }
 
 /** A word the app's menu doesn't offer does nothing: widgets call this through `appAction(...)`. */
@@ -175,7 +185,7 @@ internal fun AppHit.act(
     word: String,
     handlers: AppHandlers,
 ) {
-    if (word !in actionWords()) return
+    if (word !in actionWords(widgets = word == "widgets" && hasWidgets(handlers.hasWidgets))) return
     when (word) {
         "pin" -> handlers.pin(this)
         "info" -> (this as? AppHit.Android)?.let { handlers.info(it.app) }

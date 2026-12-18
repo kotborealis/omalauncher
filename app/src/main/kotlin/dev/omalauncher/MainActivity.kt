@@ -68,6 +68,7 @@ class MainActivity : ComponentActivity() {
     private var pendingAndroidWidgetPage: Int? = null
     private var pendingAndroidWidgetScreen: Screen? = null
     private var androidWidgetPickerJob: Job? = null
+    private var widgetAppsJob: Job? = null
     private val androidWidgetBinding =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             val id = pendingAndroidWidgetId ?: return@registerForActivityResult
@@ -178,6 +179,7 @@ class MainActivity : ComponentActivity() {
         removeStaleWindowTasks()
         // Android shows pinned shortcuts only to the default home app.
         runtime.androidApps.checkShortcutAccess()
+        refreshWidgetApps()
         lifecycleScope.launch { runtime.themes.refreshLiveWallpaper() }
     }
 
@@ -241,12 +243,19 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
-        val filter = IntentFilter(Intent.ACTION_PACKAGE_REMOVED).apply { addDataScheme("package") }
+        val filter = IntentFilter(Intent.ACTION_PACKAGE_REMOVED).apply {
+            addAction(Intent.ACTION_PACKAGE_ADDED)
+            addAction(Intent.ACTION_PACKAGE_CHANGED)
+            addDataScheme("package")
+        }
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) {
-                val packageName = intent.data?.schemeSpecificPart ?: return
-                val replacing = intent.getBooleanExtra(Intent.EXTRA_REPLACING, false)
-                runtime.widgets.cleanupUninstalledAndroidWidgets(packageName, replacing)
+                if (intent.action == Intent.ACTION_PACKAGE_REMOVED) {
+                    val packageName = intent.data?.schemeSpecificPart ?: return
+                    val replacing = intent.getBooleanExtra(Intent.EXTRA_REPLACING, false)
+                    runtime.widgets.cleanupUninstalledAndroidWidgets(packageName, replacing)
+                }
+                refreshWidgetApps()
             }
         }
         if (android.os.Build.VERSION.SDK_INT >= 33) registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
@@ -294,29 +303,26 @@ class MainActivity : ComponentActivity() {
         super.onSaveInstanceState(outState)
     }
 
+    private fun refreshWidgetApps() {
+        widgetAppsJob?.cancel()
+        widgetAppsJob = lifecycleScope.launch { runtime.widgets.androidWidgets.refreshWidgetApps() }
+    }
+
     private fun showAndroidWidgetPicker(packageName: String?, profile: Long?) {
         if (pendingAndroidWidgetId != null) return
+        if (packageName != null && !runtime.widgets.androidWidgets.hasProviders(packageName, profile)) return
         pendingAndroidWidgetPage = state.currentPage
         pendingAndroidWidgetScreen = runtime.widgets.layout.screen
         state.androidWidgetProviders = emptyList()
         androidWidgetPickerJob?.cancel()
         androidWidgetPickerJob = lifecycleScope.launch {
             val providers = withContext(Dispatchers.IO) {
-                val user = if (profile == null) android.os.Process.myUserHandle()
-                else getSystemService(android.os.UserManager::class.java).getUserForSerialNumber(profile) ?: return@withContext emptyList()
-                runCatching {
-                    AppWidgetManager.getInstance(this@MainActivity)
-                        .getInstalledProvidersForProfile(user)
-                        .filter {
-                            (it.widgetCategory == 0 ||
-                                it.widgetCategory and AppWidgetProviderInfo.WIDGET_CATEGORY_HOME_SCREEN != 0) &&
-                                widgetPickerPackage(it.provider.packageName, packageName, this@MainActivity.packageName)
-                        }
-                        .sortedBy { it.loadLabel(packageManager).toString().lowercase() }
-                }.getOrDefault(emptyList())
+                runtime.widgets.androidWidgets.installedHomeProviders(profile)
+                    .filter { widgetPickerPackage(it.provider.packageName, packageName, this@MainActivity.packageName) }
+                    .sortedBy { runCatching { it.loadLabel(packageManager).toString().lowercase() }.getOrDefault(it.provider.packageName) }
             }
             if (!isFinishing && !isDestroyed && state.androidWidgetProviders != null) {
-                state.androidWidgetProviders = providers
+                state.androidWidgetProviders = providers.takeUnless { packageName != null && it.isEmpty() }
             }
         }
     }
