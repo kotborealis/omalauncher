@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.core.content.edit
 import dev.omalauncher.storage.LauncherData
 import dev.omalauncher.Runtime
+import dev.omalauncher.widgets.lang.STORE_APP
 import dev.omalauncher.widgets.lang.sha256Hex
 import dev.omalauncher.theme.Toml
 import dev.omalauncher.upgrade.SyncedFile
@@ -70,6 +71,8 @@ class HomeStore(
     }
 
     fun removeAndroidWidgetTile(id: Int) {
+        pendingAndroidWidgetIds.remove(id)
+        pendingAndroidWidgetPages.remove(id)
         currentAndroidWidgetTiles.removeAll { it.appWidgetId == id }
         androidWidgetTilesByScreen.values.forEach { tiles -> tiles.removeAll { it.appWidgetId == id } }
         if (acceptedLayout) synced.readable = true
@@ -78,13 +81,19 @@ class HomeStore(
 
     fun changed(androidWidgetId: Int, page: Int? = null, screen: Screen = Screen.MAIN) {
         if (applying) return
+        val provider = engine.androidWidgets.records.firstOrNull { it.appWidgetId == androidWidgetId }?.provider ?: return
+        val tile = AndroidWidgetTile(androidWidgetId, provider.flattenToString())
+        val tiles = androidWidgetTilesByScreen.getValue(screen)
+        val targetPage = page ?: 1
+        if (tiles.none { it.appWidgetId == androidWidgetId }) tiles.add(tile)
+        if (currentAndroidWidgetTiles.none { it.appWidgetId == androidWidgetId }) currentAndroidWidgetTiles.add(tile)
         pendingAndroidWidgetIds += androidWidgetId
-        page?.let {
-            pendingAndroidWidgetPages[androidWidgetId] = screen to it
-            layout.setPage("android-widget:$androidWidgetId", it, screen)
-        }
+        pendingAndroidWidgetPages[androidWidgetId] = screen to targetPage
+        layout.setPage("android-widget:$androidWidgetId", targetPage, screen)
         if (ready && synced.readable) synced.save()
     }
+
+    suspend fun settle() = synced.settle()
 
     fun loaded() {
         if (ready) return
@@ -135,7 +144,8 @@ class HomeStore(
         val decoded = HomeFile.decode(parsed, layout.columnsOf(Screen.MAIN), layout::columnsOf)
         acceptedLayout = decoded.isValid
         synced.readable = decoded.problems.isEmpty()
-        val added = pendingAndroidWidgetIds.mapNotNull { id ->
+        val alreadyDeclared = declaredAndroidWidgetIds(decoded.screens.values + decoded.layout)
+        val added = (pendingAndroidWidgetIds - alreadyDeclared).mapNotNull { id ->
             engine.androidWidgets.records.firstOrNull { it.appWidgetId == id }?.let {
                 pendingAndroidWidgetPages[id] to AndroidWidgetTile(id, it.provider.flattenToString())
             }
@@ -537,6 +547,7 @@ class HomeStore(
                 runtime.androidApps.shortcuts.firstOrNull { SHORTCUT + it.key == key }?.let {
                     Shortcut(key, 1, it.label, profile = it.profile, androidShortcut = it.ref)
                 }
+            key == STORE_APP -> Shortcut(key, 1, runtime.storeLabel)
             else -> null
         }
 
@@ -552,7 +563,7 @@ class HomeStore(
         private const val LINUX = "linux:"
         private const val OWL = "owl:"
         private const val SHORTCUT = "shortcut:"
-        private val PREFIXES = listOf(APP, LINUX, OWL, SHORTCUT)
+        private val PREFIXES = listOf(APP, LINUX, OWL, SHORTCUT, STORE_APP)
     }
 
     private fun hash(text: String) = sha256Hex(text.toByteArray())
